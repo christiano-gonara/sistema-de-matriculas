@@ -1,0 +1,26 @@
+@startuml arquitetura
+!pragma layout smetana
+title Sistema de Matrículas - Componentes (v1)
+
+node "Navegador" {
+  [React + Vite] as Web
+}
+node "API Spring Boot" {
+  [Segurança\n(sessão e CSRF)] as Seg
+  [Controllers] as Ctl
+  [Services] as Svc
+  [Repositories] as Rep
+  interface SistemaCobranca
+  [CobrancaSimulada] as Sim
+}
+database "MongoDB Atlas" as Db
+
+Web --> Seg : JSON /api
+Seg --> Ctl
+Ctl --> Svc
+Svc --> Rep
+Svc --> SistemaCobranca
+Sim -up-|> SistemaCobranca
+Sim --> Rep
+Rep --> Db
+@enduml

@@ -1,0 +1,164 @@
+@startuml classes
+!pragma layout smetana
+title Sistema de Matrículas - Classes de Domínio (v1)
+
+abstract class Usuario {
+  - id : String
+  - nome : String
+  - login : String
+  - senhaHash : String
+  - perfil : Perfil
+}
+class Aluno {
+  - registro : String
+  - cursoId : String
+}
+class Professor {
+  - registro : String
+}
+class Secretaria
+Usuario <|-- Aluno
+Usuario <|-- Professor
+Usuario <|-- Secretaria
+
+enum Perfil {
+  ALUNO
+  PROFESSOR
+  SECRETARIA
+}
+
+class Curso {
+  - id : String
+  - nome : String
+  - creditos : int
+  - disciplinaIds : Set<String>
+  + possuiDisciplina(disciplinaId) : boolean
+}
+class Disciplina {
+  - id : String
+  - codigo : String
+  - nome : String
+  - creditos : int
+}
+class Curriculo {
+  - id : String
+  - semestre : String
+  - cursoId : String
+  - ofertaIds : Set<String>
+}
+class Oferta {
+  + {static} MINIMO_ALUNOS : int = 3
+  + {static} MAXIMO_ALUNOS : int = 60
+  - id : String
+  - semestre : String
+  - disciplinaId : String
+  - professorId : String
+  - alunoIds : Set<String>
+  - situacao : SituacaoOferta
+  + temVaga() : boolean
+  + aceitaMatriculas() : boolean
+  + atingiuMinimo() : boolean
+}
+enum SituacaoOferta {
+  ABERTA
+  ATIVA
+  CANCELADA
+}
+class Matricula {
+  + {static} MAXIMO_OBRIGATORIAS : int = 4
+  + {static} MAXIMO_OPTATIVAS : int = 2
+  - id : String
+  - alunoId : String
+  - semestre : String
+  - itens : List<ItemMatricula>
+  - versao : Long
+  + adicionar(ofertaId, tipo) : void
+  + remover(ofertaId) : void
+  + possui(ofertaId) : boolean
+}
+class ItemMatricula {
+  - ofertaId : String
+  - tipo : TipoEscolha
+}
+enum TipoEscolha {
+  OBRIGATORIA
+  OPTATIVA
+}
+class PeriodoMatricula {
+  - id : String
+  - semestre : String
+  - inicio : Instant
+  - fim : Instant
+  - encerrado : boolean
+  + estaAberto(agora) : boolean
+  + venceu(agora) : boolean
+  + encerrar() : void
+}
+class NotificacaoCobranca {
+  - id : String
+  - alunoId : String
+  - semestre : String
+  - disciplinaIds : List<String>
+  - enviadaEm : Instant
+}
+
+Curso "1" o-- "*" Disciplina
+Curriculo "*" --> "1" Curso
+Curriculo "*" o-- "1..*" Oferta
+Oferta "*" --> "1" Disciplina
+Oferta "*" --> "1" Professor
+Oferta "*" --> "0..60" Aluno
+Aluno "*" --> "1" Curso
+Aluno "1" -- "*" Matricula
+Matricula "1" *-- "0..6" ItemMatricula
+ItemMatricula "*" --> "1" Oferta
+ItemMatricula ..> TipoEscolha
+Oferta ..> SituacaoOferta
+Usuario ..> Perfil
+NotificacaoCobranca "*" --> "1" Aluno
+
+package "service" {
+  class MatriculaService {
+    + matricular(aluno, ofertaId, tipo) : Matricula
+    + cancelar(aluno, ofertaId) : Matricula
+  }
+  class PeriodoService {
+    + abrir(semestre, inicio, fim) : PeriodoMatricula
+    + encerrar(periodoId) : PeriodoMatricula
+    + encerrarVencidos() : void
+  }
+  class CurriculoService {
+    + gerar(semestre, cursoId, professorPorDisciplina) : Curriculo
+  }
+  class CadastroService {
+    + salvarDisciplina(id, codigo, nome, creditos) : Disciplina
+    + excluirDisciplina(id) : void
+    + salvarCurso(id, nome, creditos, disciplinaIds) : Curso
+    + excluirCurso(id) : void
+    + salvarAluno(id, nome, login, senha, registro, cursoId) : Aluno
+    + salvarProfessor(id, nome, login, senha, registro) : Professor
+    + excluirUsuario(id, perfil) : void
+  }
+  class CobrancaService {
+    + notificar(matricula) : void
+  }
+}
+package "billing" {
+  interface SistemaCobranca {
+    + notificar(alunoId, semestre, disciplinaIds) : void
+  }
+  class CobrancaSimulada
+}
+interface VagaRepository {
+  + ocuparVaga(ofertaId, alunoId) : boolean
+  + liberarVaga(ofertaId, alunoId) : boolean
+  + apurar(semestre) : void
+}
+SistemaCobranca <|.. CobrancaSimulada
+CobrancaService --> SistemaCobranca
+MatriculaService --> CobrancaService
+MatriculaService --> VagaRepository
+PeriodoService --> CobrancaService
+PeriodoService --> VagaRepository
+CobrancaSimulada ..> NotificacaoCobranca
+@enduml
