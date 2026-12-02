@@ -1,0 +1,6 @@
+# MongoDB local, só para desenvolvimento e testes. A entrega usa o MongoDB Atlas.
+services:
+  mongo:
+    image: mongo:8
+    ports:
+      - "127.0.0.1:27027:27017"
