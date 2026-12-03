@@ -1,19 +1,35 @@
-# Sistema de Matrículas
+# <img src="frontend/public/logo.svg" alt="" width="32"> Sistema de Matrículas
 
 > [!NOTE]
 > Protótipo acadêmico para a disciplina de Desenvolvimento e Integração de Aplicações Web (Engenharia de Software, PUC Minas), Laboratório 03. Alunos fazem matrícula, professores consultam as turmas e a secretaria administra o semestre.
 
+![Java](https://img.shields.io/badge/Java-25-1f4e9c?style=for-the-badge&logo=openjdk&logoColor=white) ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.0.10-1f4e9c?style=for-the-badge&logo=springboot&logoColor=white) ![React](https://img.shields.io/badge/React-19-1f4e9c?style=for-the-badge&logo=react&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-8-1f4e9c?style=for-the-badge&logo=vite&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-1f4e9c?style=for-the-badge&logo=mongodb&logoColor=white)
+
 ## Índice
+
+- [Links úteis](#links-úteis)
 - [Sobre o projeto](#sobre-o-projeto)
 - [Funcionalidades](#funcionalidades)
+- [Histórias de usuário](#histórias-de-usuário)
 - [Modelos](#modelos)
-- [Histórias de usuário](docs/historias-de-usuario.md)
 - [Tecnologias](#tecnologias)
 - [Arquitetura](#arquitetura)
 - [Instalação e execução](#instalação-e-execução)
-- [Testes](#testes)
+- [Deploy](#deploy)
 - [Estrutura de pastas](#estrutura-de-pastas)
+- [Demonstração](#demonstração)
+- [Testes](#testes)
 - [Limitações](#limitações)
+- [Documentações utilizadas](#documentações-utilizadas)
+- [Autor](#autor)
+- [Contribuição](#contribuição)
+- [Agradecimentos](#agradecimentos)
+- [Licença](#licença)
+
+## Links úteis
+
+- [Diagramas UML (fontes em PlantUML)](docs/uml)
+- [Template deste README](https://github.com/joaopauloaramuni/desenvolvimento-e-integracao-de-aplicacoes-web/blob/main/TEMPLATES/template_README.md)
 
 ## Sobre o projeto
 
@@ -29,15 +45,122 @@ Uma universidade quer informatizar as matrículas. A secretaria gera o currícul
 
 Regras automáticas: máximo de 60 alunos por disciplina; no encerramento, 3 ou mais inscritos confirmam a disciplina e menos que isso a cancela; a cobrança é notificada a cada mudança.
 
+## Histórias de usuário
+
+Derivadas da descrição do Product Owner. Os códigos UC referem-se ao [diagrama de casos de uso](#casos-de-uso).
+
+### Todos os usuários
+
+#### HU01 - Entrar no sistema (UC01)
+Como **usuário** (aluno, professor ou secretaria), quero entrar com usuário e senha para acessar as funções do meu perfil.
+
+- Sem login, nenhuma função fica disponível.
+- Usuário ou senha incorretos geram a mesma mensagem, sem revelar qual dos dois está errado.
+- Cada perfil acessa somente as próprias funções.
+- A senha é armazenada apenas como hash.
+
+### Aluno
+
+#### HU02 - Ver as disciplinas ofertadas (UC02)
+Como **aluno**, quero ver as disciplinas do currículo do meu curso para escolher em quais me matricular.
+
+- Cada oferta mostra disciplina, créditos, professor, vagas ocupadas e situação.
+
+#### HU03 - Matricular-se em disciplina (UC03)
+Como **aluno**, quero me matricular em uma disciplina como 1ª opção ou como alternativa.
+
+- Só é possível com o período de matrículas aberto.
+- No máximo 4 disciplinas como 1ª opção (obrigatórias) e 2 alternativas (optativas).
+- A mesma disciplina não pode ser escolhida duas vezes.
+- A disciplina precisa estar no currículo do curso do aluno.
+- Com 60 alunos inscritos, as matrículas daquela disciplina são encerradas.
+
+#### HU04 - Cancelar matrícula (UC04)
+Como **aluno**, quero cancelar uma matrícula feita anteriormente para rever minhas escolhas.
+
+- Só é possível com o período de matrículas aberto.
+- A vaga é liberada imediatamente.
+
+#### HU05 - Cobrança das disciplinas (UC05)
+Como **universidade**, quero que o sistema de cobranças seja notificado das disciplinas de cada aluno no semestre para que ele seja cobrado corretamente.
+
+- A cada inclusão ou cancelamento, é enviada a lista **completa** e atual do aluno no semestre. A notificação mais recente substitui as anteriores.
+- Disciplinas canceladas no fechamento do período saem da cobrança.
+
+### Professor
+
+#### HU06 - Ver meus alunos (UC06)
+Como **professor**, quero ver os alunos matriculados em cada disciplina que leciono.
+
+- O professor vê somente as próprias disciplinas.
+
+### Secretaria
+
+#### HU07 - Manter cursos (UC07)
+Como **secretaria**, quero cadastrar, alterar e excluir cursos, com nome, número de créditos e disciplinas.
+
+- Um curso com alunos ou currículo não pode ser excluído.
+
+#### HU08 - Manter disciplinas (UC08)
+Como **secretaria**, quero cadastrar, alterar e excluir disciplinas.
+
+- O código da disciplina é único.
+- Uma disciplina usada em curso ou oferta não pode ser excluída.
+
+#### HU09 - Manter professores (UC09)
+Como **secretaria**, quero cadastrar, alterar e excluir professores, com usuário e senha de acesso.
+
+- Um professor com ofertas não pode ser excluído.
+
+#### HU10 - Manter alunos (UC10)
+Como **secretaria**, quero cadastrar, alterar e excluir alunos, informando curso, usuário e senha.
+
+- Um aluno com matrículas não pode ser excluído nem trocar de curso.
+
+#### HU11 - Gerar o currículo do semestre (UC11)
+Como **secretaria**, quero gerar o currículo de um curso para um semestre, escolhendo as disciplinas e os professores.
+
+- Só entram disciplinas do próprio curso.
+- Uma disciplina compartilhada por vários cursos tem **uma única oferta** no semestre; o mínimo e o máximo de alunos valem para ela.
+
+#### HU12 - Abrir período de matrículas (UC12)
+Como **secretaria**, quero definir início e fim do período de matrículas de um semestre.
+
+- Existe no máximo um período não encerrado por vez.
+- Só há um período por semestre.
+
+#### HU13 - Encerrar o período (UC13 e UC14)
+Como **secretaria**, quero encerrar o período para definir quais disciplinas vão ocorrer.
+
+- Com 3 alunos ou mais, a disciplina fica **ativa**; com menos de 3, é **cancelada**.
+- O sistema também encerra sozinho um período cuja data final já passou.
+- A cobrança dos alunos afetados é atualizada.
+
+### Pontos em aberto com o Product Owner
+
+| Dúvida | Decisão adotada na v1 |
+|---|---|
+| Uma alternativa substitui automaticamente uma 1ª opção cancelada? | Não. O enunciado não pede essa troca. |
+| Quando a cobrança é notificada? | A cada mudança, com a lista completa do semestre. |
+| O sistema de cobranças tem uma API real? | É externo. No protótipo, a notificação é registrada no banco (simulação). |
+
 ## Modelos
 
-Os diagramas estão em PlantUML, uma pasta por versão (`docs/uml/v1`, `v2`...). Ao corrigir com o feedback das aulas, crie uma versão nova e mantenha as anteriores.
+Os diagramas são escritos em PlantUML, com uma pasta por versão em `docs/uml`. Ao corrigir com o feedback das aulas, é criada uma versão nova e as anteriores são mantidas.
 
-| Versão | Casos de uso | Classes | Componentes |
-|---|---|---|---|
-| v1 | [casos-de-uso.puml](docs/uml/v1/casos-de-uso.puml) | [classes.puml](docs/uml/v1/classes.puml) | [arquitetura.puml](docs/uml/v1/arquitetura.puml) |
+### Casos de uso
 
-A descrição dos casos de uso está nas [histórias de usuário](docs/historias-de-usuario.md), junto das decisões sobre os pontos que o enunciado deixa em aberto.
+![Diagrama de casos de uso, versão 1](docs/uml/v1/casos-de-uso.png)
+
+### Classes
+
+![Diagrama de classes, versão 1](docs/uml/v1/classes.png)
+
+Para gerar as imagens novamente:
+
+```bash
+docker run --rm -v "$PWD/docs/uml/v1:/data" -w /data plantuml/plantuml -tpng "*.puml"
+```
 
 ## Tecnologias
 
@@ -55,6 +178,8 @@ Decisões principais:
 - **Limite de 60 alunos:** a vaga é ocupada em uma única escrita condicional no MongoDB, segura contra acessos simultâneos.
 - **Limite de 4 + 2:** validado no domínio e protegido por controle de versão (`@Version`) e índice único por aluno e semestre.
 - **Encerramento:** manual pela secretaria ou automático quando o prazo vence (verificação a cada minuto).
+
+![Diagrama de componentes, versão 1](docs/uml/v1/arquitetura.png)
 
 ## Instalação e execução
 
@@ -98,15 +223,16 @@ npm run dev
 
 Acesse <http://localhost:5173>. A API usa a porta 8080; para outra, defina `API_URL` ao iniciar o front-end.
 
-## Testes
+## Deploy
+
+O protótipo roda localmente e não está publicado. Para gerar os pacotes de produção:
 
 ```bash
-docker compose up -d
-cd backend
-mvn test
+cd backend && mvn package        # gera target/matriculas-0.0.1-SNAPSHOT.jar (os testes exigem o Mongo local)
+cd ../frontend && npm run build  # gera os arquivos estáticos em dist/
 ```
 
-São testes de integração das regras de matrícula (incluindo disputa simultânea por vaga), do encerramento, do login e das permissões. Eles apagam os dados do banco `matriculas_test` e usam sempre o endereço local, nunca o Atlas.
+Em um servidor, os arquivos de `dist/` e o caminho `/api` precisam ficar na mesma origem (por exemplo, com um proxy reverso), por causa do cookie de sessão. Use HTTPS, defina `COOKIE_SEGURO=true` e mantenha `APP_LOGIN_RAPIDO=false`.
 
 ## Estrutura de pastas
 
@@ -121,8 +247,46 @@ backend/src/main/java/br/pucminas/matriculas/
   exception/    erros e respostas
   config/       carga inicial
 frontend/src/   telas React
-docs/           histórias de usuário e diagramas
+docs/           diagramas UML e imagens do README
 ```
+
+## Demonstração
+
+Telas com dados de demonstração.
+
+### Página inicial
+
+![Página inicial](docs/imagens/inicio.png)
+
+### Login
+
+![Login](docs/imagens/login.png)
+
+### Aluno: matrículas
+
+![Aluno: matrículas](docs/imagens/aluno.png)
+
+### Professor: alunos da turma
+
+![Professor: alunos da turma](docs/imagens/professor.png)
+
+### Secretaria: períodos e cobrança
+
+![Secretaria: períodos e cobrança](docs/imagens/secretaria-periodos.png)
+
+### Secretaria: cadastro de alunos
+
+![Secretaria: cadastro de alunos](docs/imagens/secretaria-cadastro.png)
+
+## Testes
+
+```bash
+docker compose up -d
+cd backend
+mvn test
+```
+
+São testes de integração das regras de matrícula (incluindo disputa simultânea por vaga), do encerramento, do login e das permissões. Eles apagam os dados do banco `matriculas_test` e usam sempre o endereço local, nunca o Atlas.
 
 ## Limitações
 
@@ -131,10 +295,28 @@ docs/           histórias de usuário e diagramas
 - O login não limita tentativas repetidas.
 - Não há tela para o usuário trocar a própria senha; a secretaria redefine senhas de alunos e professores.
 
+## Documentações utilizadas
+
+- [Spring Boot](https://docs.spring.io/spring-boot/)
+- [Spring Security](https://docs.spring.io/spring-security/reference/)
+- [Spring Data MongoDB](https://docs.spring.io/spring-data/mongodb/reference/)
+- [MongoDB Atlas](https://www.mongodb.com/docs/atlas/)
+- [React](https://react.dev/)
+- [Vite](https://vite.dev/guide/)
+- [PlantUML](https://plantuml.com/)
+
 ## Autor
 
 Christiano · [github.com/christiano-gonara](https://github.com/christiano-gonara)
 
+## Contribuição
+
+Trabalho acadêmico individual. Sugestões podem ser abertas como issues no repositório.
+
 ## Agradecimentos
 
 [Prof. Dr. João Paulo Aramuni](https://github.com/joaopauloaramuni), pela disciplina e pelo [template deste README](https://github.com/joaopauloaramuni/desenvolvimento-e-integracao-de-aplicacoes-web/blob/main/TEMPLATES/template_README.md).
+
+## Licença
+
+Projeto acadêmico, sem licença de reutilização definida.
