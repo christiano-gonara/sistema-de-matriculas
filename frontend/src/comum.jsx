@@ -39,13 +39,15 @@ export const normalizar = (texto = '') =>
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
 
-/** Topo de cada tela: pílula numerada com a seção, título em forma de frase e apoio. */
-export function Cabecalho({ numero, secao, titulo, lado, children }) {
+/** Topo de cada tela: pílula com ícone com a seção, título em forma de frase e apoio. */
+export function Cabecalho({ Icone, secao, titulo, lado, children }) {
   return (
     <header className="cabecalho">
       <div className="cabecalho-linha">
         <p className="pilula">
-          <b aria-hidden="true">{numero}</b>
+          <b aria-hidden="true">
+            <Icone size={17} weight="bold" />
+          </b>
           {secao}
         </p>
         {lado}
@@ -53,6 +55,21 @@ export function Cabecalho({ numero, secao, titulo, lado, children }) {
       <h1>{titulo}</h1>
       {children && <p className="apoio">{children}</p>}
     </header>
+  )
+}
+
+/** Várias disciplinas em poucas letras: uma etiqueta com a sigla de cada. */
+export function Siglas({ disciplinas }) {
+  if (disciplinas.length === 0) return <span className="miudo">Nenhuma</span>
+  return (
+    <ul className="siglas">
+      {disciplinas.map((d) => (
+        <li key={d.id} title={d.nome}>
+          <span aria-hidden="true">{d.codigo}</span>
+          <span className="so-leitor">{d.nome}</span>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -82,7 +99,7 @@ export function Faixa({ Icone, titulo, tom = 'neutra', children }) {
   )
 }
 
-export function EstadoVazio({ Icone = MagnifyingGlass, titulo, children }) {
+export function EstadoVazio({ Icone = MagnifyingGlass, titulo, previa, children }) {
   return (
     <div className="estado-vazio">
       <span className="tile" aria-hidden="true">
@@ -90,6 +107,18 @@ export function EstadoVazio({ Icone = MagnifyingGlass, titulo, children }) {
       </span>
       <h3>{titulo}</h3>
       {children && <p>{children}</p>}
+      {/* Desenho apagado de como a lista vai ficar quando tiver algo. */}
+      {previa && (
+        <div className="previa" aria-hidden="true">
+          {[0, 1, 2].map((linha) => (
+            <div key={linha}>
+              <span />
+              <span />
+              <span />
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

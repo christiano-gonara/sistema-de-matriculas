@@ -86,3 +86,20 @@ legend { font-size: var(--fs-label); font-weight: 700; }
 
 .voltar { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 16px 0 12px; border: 1.5px solid #c9cbd0; border-radius: 999px; color: var(--texto); font-size: var(--fs-small); font-weight: 600; text-decoration: none; }
 .voltar:hover { border-color: var(--marca); color: var(--marca); }
+
+/* Prévia da lista vazia: bolinha e duas barras, cada linha mais apagada */
+.previa { display: flex; flex-direction: column; gap: var(--space-3); width: min(100%, 26rem); margin-top: var(--space-4); }
+.previa div { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border: 1.5px dashed var(--borda); border-radius: 16px; }
+.previa div:nth-child(2) { opacity: 0.65; }
+.previa div:nth-child(3) { opacity: 0.35; }
+.previa span { height: 10px; border-radius: 999px; background: #e9ecf1; }
+.previa span:first-child { width: 28px; height: 28px; border-radius: 50%; }
+.previa span:nth-child(2) { flex: 1; }
+.previa span:last-child { width: 3.5rem; }
+
+/* Janela de confirmação */
+.janela { width: min(26rem, calc(100vw - 2rem)); padding: var(--space-6); border: 0; border-radius: var(--raio-cartao); background: var(--branco); color: var(--texto); box-shadow: 0 30px 60px -20px rgb(22 24 29 / 0.4); }
+.janela::backdrop { background: rgb(18 34 63 / 0.45); }
+.janela form { display: flex; flex-direction: column; gap: var(--space-3); }
+.janela p { color: var(--texto-suave); }
+.janela div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-3); }

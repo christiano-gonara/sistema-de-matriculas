@@ -1,9 +1,10 @@
 /* Tabelas: barra com busca, filtro e ordem numa linha; cartão branco com as colunas no topo. */
 
 .barra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-.barra-busca { display: flex; flex: 1 1 22rem; align-items: center; gap: var(--space-3); min-height: 52px; padding: 0 var(--space-5); border: 1.5px solid var(--borda); border-radius: 999px; background: var(--branco); color: var(--texto-suave); }
+.barra-busca { display: flex; flex: 1 1 15rem; flex-direction: row; align-items: center; gap: var(--space-3); min-height: 52px; padding: 0 var(--space-5); border: 1.5px solid var(--borda); border-radius: 999px; background: var(--branco); color: var(--texto-suave); }
 .barra-busca:focus-within { border-color: var(--marca); box-shadow: 0 0 0 3px #b9cff2; }
-.barra-busca input { min-height: 48px; padding: 0; border: 0; background: transparent; font-size: var(--fs-body); }
+.barra-busca svg { flex: none; }
+.barra-busca input { text-overflow: ellipsis; flex: 1; min-width: 0; min-height: 48px; padding: 0; border: 0; background: transparent; font-size: var(--fs-body); }
 .barra-busca input:focus { outline: 0; }
 
 /* Menu de escolha em forma de pílula: "Filtrar: Todas", "Organizar: Nome" */
@@ -20,8 +21,8 @@
 .titulo-lista .botao { margin-left: auto; }
 
 /* A tabela em si. Funciona em qualquer .tabela, inclusive nos cadastros. */
-.tabela { overflow-x: auto; }
-.tabela table { width: 100%; min-width: 40rem; border-collapse: collapse; font-size: var(--fs-small); }
+.tabela { position: relative; overflow-x: auto; }
+.tabela table { width: 100%; min-width: 30rem; border-collapse: collapse; font-size: var(--fs-small); }
 .tabela th { padding: 0 var(--space-4) var(--space-3); border-bottom: 1px solid var(--linha); color: var(--texto-suave); font-size: var(--fs-mini); font-weight: 800; letter-spacing: 0.08em; text-align: left; text-transform: uppercase; white-space: nowrap; }
 .tabela td { padding: var(--space-4); border-bottom: 1px solid var(--linha-clara); vertical-align: middle; }
 .tabela tbody tr:last-child td { border-bottom: 0; }
@@ -46,3 +47,19 @@
 @media (max-width: 40rem) {
   .barra-busca, .seletor { flex: 1 1 100%; }
 }
+/* No computador, busca, filtro e ordem não quebram: quem encolhe é a busca. */
+@media (min-width: 60.01rem) {
+  .barra { flex-wrap: nowrap; }
+  .barra-busca { min-width: 18rem; }
+  .seletor { flex: 0 0 auto; padding-inline: var(--space-4); }
+  .seletor select { max-width: 9.5rem; text-overflow: ellipsis; }
+  .seletor > svg { right: var(--space-4); }
+}
+
+/* Navegação por páginas: bolinhas numeradas */
+.paginas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--linha-clara); color: var(--texto-suave); font-size: var(--fs-label); }
+.paginas > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.paginas button { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--borda); border-radius: 50%; background: var(--branco); color: var(--texto); font: inherit; font-weight: 700; cursor: pointer; }
+.paginas button:hover:not(:disabled) { border-color: var(--marca); color: var(--marca); }
+.paginas button[aria-current='page'] { border-color: var(--marca); background: var(--marca); color: var(--branco); }
+.paginas button:disabled { opacity: 0.35; cursor: default; }

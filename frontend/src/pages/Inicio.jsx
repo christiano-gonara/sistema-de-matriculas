@@ -40,7 +40,12 @@ const REGRAS = [
 
 function Carrossel() {
   return (
-    <div className="cartao carrossel" role="region" aria-roledescription="carrossel" aria-label="O sistema em poucas palavras">
+    <div
+      className="cartao carrossel"
+      role="region"
+      aria-roledescription="carrossel"
+      aria-label="O sistema em poucas palavras"
+    >
       <div className="carrossel-topo">
         <p className="rotulo">Em poucas palavras</p>
         <div className="carrossel-pontos" aria-hidden="true">

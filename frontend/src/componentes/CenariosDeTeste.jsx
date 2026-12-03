@@ -1,9 +1,17 @@
-import { ArrowCounterClockwise, Check } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, CalendarCheck, Lock, Plant } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
+import { confirmar } from '../confirmar.js'
 import { Aviso, iniciais } from '../comum.jsx'
 
 const PAPEIS = { ALUNO: 'aluno', PROFESSOR: 'professor', SECRETARIA: 'secretaria' }
+
+// Os cenários da secretaria são momentos do semestre, não contas diferentes.
+const ESTADOS = [
+  ['DO_ZERO', 'Começo do zero', Plant],
+  ['ABERTAS', 'Matrículas abertas', CalendarCheck],
+  ['ENCERRADAS', 'Matrículas encerradas', Lock],
+]
 
 /**
  * Área "Para testar": cada cartão entra numa conta de exemplo que mostra uma situação diferente.
@@ -13,20 +21,32 @@ export default function CenariosDeTeste({ sessao, aoEntrar }) {
   const [painel, setPainel] = useState(null)
   const [ocupado, setOcupado] = useState(null)
   const [erro, setErro] = useState(null)
+  const [estadoAtual, setEstadoAtual] = useState(null)
+  const secretaria = sessao.perfil === 'SECRETARIA'
 
   useEffect(() => {
     api('/auth/login-rapido').then(setPainel, () => setPainel(null))
   }, [])
 
-  if (!painel || painel.contas.length === 0) return null
+  useEffect(() => {
+    if (!secretaria) return
+    const conferir = () =>
+      api('/secretaria/periodos').then(
+        (periodos) =>
+          setEstadoAtual(
+            periodos.length === 0 ? 'DO_ZERO' : periodos.some((p) => !p.encerrado) ? 'ABERTAS' : 'ENCERRADAS',
+          ),
+        () => setEstadoAtual(null),
+      )
+    conferir()
+    window.addEventListener('dados-mudaram', conferir)
+    return () => window.removeEventListener('dados-mudaram', conferir)
+  }, [secretaria])
 
-  // Logado: mostra os cenários do mesmo perfil, como trocar de aluno para outro aluno.
-  // Se só houver um (secretaria), mostra todos para dar para trocar de perfil.
-  const mesmoPerfil = sessao ? painel.contas.filter((c) => c.perfil === sessao.perfil) : []
-  const contas = mesmoPerfil.length > 1 ? mesmoPerfil : painel.contas
-  const explicacao = sessao && mesmoPerfil.length > 1
-    ? `entra com outro ${PAPEIS[sessao.perfil]} de exemplo`
-    : 'entra com uma conta de exemplo, sem senha'
+  if (!painel || painel.contas.length === 0 || (secretaria && !painel.podeRestaurar)) return null
+
+  // Aluno e professor trocam entre contas do mesmo perfil.
+  const contas = secretaria ? [] : painel.contas.filter((c) => c.perfil === sessao.perfil)
 
   async function entrar(login) {
     setOcupado(login)
@@ -40,15 +60,21 @@ export default function CenariosDeTeste({ sessao, aoEntrar }) {
     }
   }
 
-  async function restaurar() {
-    const pergunta =
-      'Restaurar os cenários? Tudo o que foi mudado nos dados de exemplo volta ao começo. Pode levar alguns segundos.'
-    if (!window.confirm(pergunta)) return
-    setOcupado('restaurar')
+  async function restaurar(estado) {
+    // No banco de testes do computador não há o que perder. Fora dele (Atlas), pergunta antes.
+    if (!painel.bancoLocal) {
+      const certeza = await confirmar({
+        titulo: 'Este não é o banco de testes',
+        texto: 'Montar o cenário apaga os dados do banco ligado ao sistema, menos a conta da secretaria.',
+        acao: 'Apagar e montar',
+      })
+      if (!certeza) return
+    }
+    setOcupado(estado)
     setErro(null)
     try {
-      await api('/auth/login-rapido/restaurar', { metodo: 'POST' })
-      window.location.reload()
+      await api(`/auth/login-rapido/restaurar?estado=${estado}`, { metodo: 'POST' })
+      window.location.assign(secretaria ? '/painel' : window.location.pathname)
     } catch (e) {
       setErro(e.message)
       setOcupado(null)
@@ -57,56 +83,49 @@ export default function CenariosDeTeste({ sessao, aoEntrar }) {
 
   return (
     <section className="cenarios" aria-labelledby="titulo-cenarios">
-      <div className="cenarios-topo">
-        <span className="cenarios-etiqueta">Para testar</span>
-        <h2 id="titulo-cenarios">Cenários de uso</h2>
-        <p>{explicacao}</p>
-      </div>
+      <h2 id="titulo-cenarios">{secretaria ? 'Cenários da secretaria' : 'Testar como'}</h2>
       <Aviso>{erro}</Aviso>
-      <div className="cenarios-cartoes">
-        {contas.map((conta) => {
-          const aqui = sessao?.login === conta.login
-          return (
-            <button
-              key={conta.login}
-              type="button"
-              className={aqui ? 'cenario cenario-atual' : 'cenario'}
-              aria-current={aqui ? 'true' : undefined}
-              disabled={aqui || ocupado !== null}
-              onClick={() => entrar(conta.login)}
-            >
-              <span className="tile" aria-hidden="true">
-                {iniciais(conta.nome)}
-              </span>
-              <b>{conta.titulo}</b>
-              <span className="cenario-nome">{conta.nome}</span>
-              {conta.detalhes.length > 0 && (
-                <span className="cenario-detalhes">
-                  {conta.detalhes.map((detalhe) => (
-                    <span key={detalhe}>{detalhe}</span>
-                  ))}
-                </span>
-              )}
-              {aqui && (
-                <span className="cenario-aqui">
-                  <Check size={14} weight="bold" aria-hidden="true" />
-                  Você está aqui
-                </span>
-              )}
-              {ocupado === conta.login && <span className="cenario-nome">Entrando…</span>}
-            </button>
-          )
-        })}
-        {painel.podeRestaurar && (
-          <button type="button" className="cenario cenario-restaurar" disabled={ocupado !== null} onClick={restaurar}>
-            <span className="tile" aria-hidden="true">
-              <ArrowCounterClockwise size={22} weight="bold" />
+      {secretaria &&
+        ESTADOS.map(([estado, texto, Icone]) => (
+          <button
+            key={estado}
+            type="button"
+            className={estadoAtual === estado ? 'cenario cenario-atual' : 'cenario'}
+            aria-current={estadoAtual === estado ? 'true' : undefined}
+            disabled={estadoAtual === estado || ocupado !== null}
+            onClick={() => restaurar(estado)}
+          >
+            <span className="avatar" aria-hidden="true">
+              <Icone size={16} weight="bold" />
             </span>
-            <b>{ocupado === 'restaurar' ? 'Restaurando…' : 'Restaurar cenários'}</b>
-            <span className="cenario-nome">Volta os dados de exemplo como eram no começo</span>
+            {ocupado === estado ? 'Montando…' : texto}
           </button>
-        )}
-      </div>
+        ))}
+      {contas.map((conta) => {
+        const aqui = sessao.login === conta.login
+        return (
+          <button
+            key={conta.login}
+            type="button"
+            className={aqui ? 'cenario cenario-atual' : 'cenario'}
+            aria-current={aqui ? 'true' : undefined}
+            title={conta.detalhes.join(' · ')}
+            disabled={aqui || ocupado !== null}
+            onClick={() => entrar(conta.login)}
+          >
+            <span className="avatar" aria-hidden="true">
+              {iniciais(conta.nome)}
+            </span>
+            {ocupado === conta.login ? 'Entrando…' : `${conta.nome.split(' ')[0]} · ${conta.titulo.toLowerCase()}`}
+          </button>
+        )
+      })}
+      {painel.podeRestaurar && (
+        <button type="button" className="cenario-restaurar" disabled={ocupado !== null} onClick={() => restaurar(secretaria ? (estadoAtual ?? 'ABERTAS') : 'ABERTAS')}>
+          <ArrowCounterClockwise size={16} weight="bold" aria-hidden="true" />
+          Restaurar dados
+        </button>
+      )}
     </section>
   )
 }

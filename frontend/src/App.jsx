@@ -54,6 +54,7 @@ export default function App() {
 
   const aoEntrar = (nova) => {
     setSessao(nova)
+    window.scrollTo({ top: 0, behavior: 'instant' })
     navegar(INICIO[nova.perfil], { replace: true })
   }
 
@@ -124,10 +125,14 @@ export default function App() {
               </NavLink>
             ))}
           </nav>
-          <main className="conteudo">{rotas}</main>
+          <main key={`tela-${sessao.login}`} className="conteudo">
+            {rotas}
+          </main>
         </div>
       ) : (
-        <main className="conteudo">{rotas}</main>
+        <main key={`tela-${sessao.login}`} className="conteudo">
+          {rotas}
+        </main>
       )}
       <CenariosDeTeste key={sessao.login} sessao={sessao} aoEntrar={aoEntrar} />
     </Pagina>

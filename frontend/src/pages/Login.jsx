@@ -9,9 +9,8 @@ import {
   Student,
   User,
 } from '@phosphor-icons/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api } from '../api.js'
-import CenariosDeTeste from '../componentes/CenariosDeTeste.jsx'
 import { Aviso } from '../comum.jsx'
 
 const PERFIS = {
@@ -24,6 +23,20 @@ export default function Login({ aoEntrar }) {
   const [erro, setErro] = useState(null)
   const [senhaVisivel, setSenhaVisivel] = useState(false)
   const [enviando, setEnviando] = useState(false)
+  // Uma conta de exemplo por perfil. Vazio quando o acesso rápido está desligado na API.
+  const [contas, setContas] = useState([])
+
+  useEffect(() => {
+    api('/auth/login-rapido').then(
+      (painel) =>
+        setContas(
+          Object.keys(PERFIS)
+            .map((perfil) => painel.contas.find((conta) => conta.perfil === perfil))
+            .filter(Boolean),
+        ),
+      () => setContas([]),
+    )
+  }, [])
 
   async function autenticar(caminho, corpo) {
     setEnviando(true)
@@ -107,9 +120,30 @@ export default function Login({ aoEntrar }) {
           <p className="miudo login-ajuda">Esqueceu a senha? Fale com a secretaria.</p>
         </form>
 
-      </div>
-      <div className="login-cenarios">
-        <CenariosDeTeste aoEntrar={aoEntrar} />
+        {contas.length > 0 && (
+          <div className="acesso-rapido" role="group" aria-labelledby="titulo-acesso-rapido">
+            <p id="titulo-acesso-rapido" className="rotulo">
+              Acesso rápido de teste
+            </p>
+            <div className="acesso-rapido-cartoes">
+              {contas.map(({ login, perfil }) => {
+                const [nome, Icone] = PERFIS[perfil]
+                return (
+                  <button
+                    key={login}
+                    type="button"
+                    disabled={enviando}
+                    onClick={() => autenticar(`/auth/login-rapido/${login}`)}
+                  >
+                    <Icone size={24} aria-hidden="true" />
+                    <b>{nome}</b>
+                    <span>{login}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
       </div>
     </main>
   )

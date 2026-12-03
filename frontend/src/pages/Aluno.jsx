@@ -7,10 +7,12 @@ import {
   Lock,
   Plus,
   Star,
+  Student,
   X,
 } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { api } from '../api.js'
+import Paginado from '../componentes/Paginado.jsx'
 import BarraDeLista from '../componentes/BarraDeLista.jsx'
 import {
   Aviso,
@@ -47,7 +49,8 @@ const ORDENS = [
 
 function subtitulo({ periodo, aberto }) {
   if (!periodo) return 'A secretaria ainda não abriu as matrículas. Assim que abrir, as disciplinas aparecem aqui.'
-  if (aberto) return `Escolha na lista abaixo e veja na hora quantas vagas sobram. Dá para trocar até ${dataHora(periodo.fim)}.`
+  if (aberto)
+    return 'Escolha na lista abaixo. Dá para trocar enquanto as matrículas estiverem abertas.'
   if (!periodo.encerrado && new Date(periodo.inicio) > new Date()) {
     return `As matrículas de ${periodo.semestre} abrem em ${dataHora(periodo.inicio)}.`
   }
@@ -204,7 +207,7 @@ export default function Aluno() {
   return (
     <>
       <Cabecalho
-        numero="1"
+        Icone={Student}
         secao="Minha matrícula"
         titulo={encerrado ? 'Seu semestre está definido.' : 'Monte sua grade do semestre.'}
         lado={
@@ -246,87 +249,91 @@ export default function Aluno() {
                 Tente buscar por outro nome ou escolha outro filtro.
               </EstadoVazio>
             ) : (
-              <div className="tabela">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Disciplina</th>
-                      <th>Professor</th>
-                      <th>Vagas</th>
-                      <th>Situação</th>
-                      {painel.aberto && <th className="direita">Adicionar como</th>}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {lista.map((oferta) => {
-                      const tipo = escolhas.get(oferta.id)
-                      const podeEntrar =
-                        painel.aberto && !tipo && oferta.situacao === 'ABERTA' && oferta.inscritos < oferta.maximo
-                      return (
-                        <tr key={oferta.id}>
-                          <td>
-                            <div className="celula">
-                              <span className="tile" aria-hidden="true">
-                                {oferta.codigo}
-                              </span>
-                              <div>
-                                <b>{oferta.disciplina}</b>
-                                <small>{oferta.creditos} créditos</small>
-                              </div>
-                            </div>
-                          </td>
-                          <td>
-                            <div className="celula">
-                              <span className="avatar" aria-hidden="true">
-                                {iniciais(oferta.professor)}
-                              </span>
-                              <span>{oferta.professor}</span>
-                            </div>
-                          </td>
-                          <td>
-                            <Vagas oferta={oferta} />
-                          </td>
-                          <td>
-                            <Situacao oferta={oferta} />
-                          </td>
-                          {painel.aberto && (
-                            <td className="acoes-tabela">
-                              {tipo && (
-                                <span className="selo selo-neutra">
-                                  <BookOpen size={15} aria-hidden="true" />
-                                  Na sua grade · {TIPOS.find((t) => t.tipo === tipo).curto}
-                                </span>
-                              )}
-                              {podeEntrar && (
-                                <span className="botao-duplo">
-                                  <button
-                                    type="button"
-                                    disabled={ocupado || cheiaObrig}
-                                    onClick={() => matricular(oferta.id, 'OBRIGATORIA')}
-                                    aria-label={`Matricular em ${oferta.disciplina} como 1ª opção`}
-                                  >
-                                    <Star size={15} aria-hidden="true" />
-                                    1ª opção
-                                  </button>
-                                  <button
-                                    type="button"
-                                    disabled={ocupado || cheiaOpt}
-                                    onClick={() => matricular(oferta.id, 'OPTATIVA')}
-                                    aria-label={`Matricular em ${oferta.disciplina} como alternativa`}
-                                  >
-                                    <ArrowsLeftRight size={15} aria-hidden="true" />
-                                    Alternativa
-                                  </button>
-                                </span>
-                              )}
-                            </td>
-                          )}
+              <Paginado key={`${busca}|${filtro}|${ordem}`} itens={lista} porPagina={10}>
+                {(pagina) => (
+                  <div className="tabela">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Disciplina</th>
+                          <th>Professor</th>
+                          <th>Vagas</th>
+                          <th>Situação</th>
+                          {painel.aberto && <th className="direita">Adicionar como</th>}
                         </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                      </thead>
+                      <tbody>
+                        {pagina.map((oferta) => {
+                          const tipo = escolhas.get(oferta.id)
+                          const podeEntrar =
+                            painel.aberto && !tipo && oferta.situacao === 'ABERTA' && oferta.inscritos < oferta.maximo
+                          return (
+                            <tr key={oferta.id}>
+                              <td>
+                                <div className="celula">
+                                  <span className="tile" aria-hidden="true">
+                                    {oferta.codigo}
+                                  </span>
+                                  <div>
+                                    <b>{oferta.disciplina}</b>
+                                    <small>{oferta.creditos} créditos</small>
+                                  </div>
+                                </div>
+                              </td>
+                              <td>
+                                <div className="celula">
+                                  <span className="avatar" aria-hidden="true">
+                                    {iniciais(oferta.professor)}
+                                  </span>
+                                  <span>{oferta.professor}</span>
+                                </div>
+                              </td>
+                              <td>
+                                <Vagas oferta={oferta} />
+                              </td>
+                              <td>
+                                <Situacao oferta={oferta} />
+                              </td>
+                              {painel.aberto && (
+                                <td className="acoes-tabela">
+                                  {tipo && (
+                                    <span className="selo selo-neutra">
+                                      <BookOpen size={15} aria-hidden="true" />
+                                      Na sua grade · {TIPOS.find((t) => t.tipo === tipo).curto}
+                                    </span>
+                                  )}
+                                  {podeEntrar && (
+                                    <span className="botao-duplo">
+                                      <button
+                                        type="button"
+                                        disabled={ocupado || cheiaObrig}
+                                        onClick={() => matricular(oferta.id, 'OBRIGATORIA')}
+                                        aria-label={`Matricular em ${oferta.disciplina} como 1ª opção`}
+                                      >
+                                        <Star size={15} aria-hidden="true" />
+                                        1ª opção
+                                      </button>
+                                      <button
+                                        type="button"
+                                        disabled={ocupado || cheiaOpt}
+                                        onClick={() => matricular(oferta.id, 'OPTATIVA')}
+                                        aria-label={`Matricular em ${oferta.disciplina} como alternativa`}
+                                      >
+                                        <ArrowsLeftRight size={15} aria-hidden="true" />
+                                        Alternativa
+                                      </button>
+                                    </span>
+                                  )}
+                                </td>
+                              )}
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </Paginado>
             )}
           </div>
         </section>

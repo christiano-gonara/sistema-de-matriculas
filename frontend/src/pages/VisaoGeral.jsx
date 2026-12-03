@@ -1,13 +1,9 @@
-import {
-  ArrowRight,
-  CalendarBlank,
-  CheckCircle,
-  CreditCard,
-  WarningCircle,
-} from '@phosphor-icons/react'
+import { ArrowRight, CalendarBlank, CheckCircle, House } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api.js'
+import { confirmar } from '../confirmar.js'
+import Paginado from '../componentes/Paginado.jsx'
 import BarraDeLista from '../componentes/BarraDeLista.jsx'
 import {
   Aviso,
@@ -44,7 +40,12 @@ function PassoAPasso({ contagens }) {
     ['Cadastrar o curso', 'Nome, créditos e as disciplinas que fazem parte dele.', '/cursos', contagens.cursos],
     ['Cadastrar os professores', 'Cada um recebe usuário e senha para entrar.', '/professores', contagens.professores],
     ['Cadastrar os alunos', 'Cada aluno recebe o seu acesso.', '/alunos', contagens.alunos],
-    ['Montar o currículo', 'Escolha as disciplinas do semestre e quem vai dar cada uma.', '/curriculos', contagens.curriculos],
+    [
+      'Montar o currículo',
+      'Escolha as disciplinas do semestre e quem vai dar cada uma.',
+      '/curriculos',
+      contagens.curriculos,
+    ],
     ['Abrir as matrículas', 'Defina o primeiro e o último dia para os alunos escolherem.', '/periodos', 0],
   ]
   const proximo = passos.findIndex(([, , , feito]) => !feito)
@@ -91,7 +92,6 @@ export default function VisaoGeral() {
     '/secretaria/professores',
     '/secretaria/alunos',
     '/secretaria/curriculos',
-    '/secretaria/cobrancas',
   )
   const [ofertas, setOfertas] = useState(null)
   const [falha, setFalha] = useState(null)
@@ -101,8 +101,14 @@ export default function VisaoGeral() {
 
   const periodos = dados?.[0] ?? []
   const curriculos = dados?.[5] ?? []
-  const periodo = periodos.find((p) => !p.encerrado) ?? [...periodos].sort((a, b) => b.semestre.localeCompare(a.semestre))[0]
-  const semestre = periodo?.semestre ?? [...curriculos].map((c) => c.semestre).sort().at(-1)
+  const periodo =
+    periodos.find((p) => !p.encerrado) ?? [...periodos].sort((a, b) => b.semestre.localeCompare(a.semestre))[0]
+  const semestre =
+    periodo?.semestre ??
+    [...curriculos]
+      .map((c) => c.semestre)
+      .sort()
+      .at(-1)
 
   useEffect(() => {
     if (!semestre) return
@@ -110,13 +116,12 @@ export default function VisaoGeral() {
   }, [semestre, dados])
 
   if (!dados) return erro ? <Aviso>{erro}</Aviso> : <p className="carregando">Carregando…</p>
-  const [, disciplinas, cursos, professores, alunos, , cobrancas] = dados
-  const nomeDe = (lista, id) => lista.find((item) => item.id === id)?.nome ?? '—'
+  const [, disciplinas, cursos, professores, alunos] = dados
 
   if (!periodo) {
     return (
       <>
-        <Cabecalho numero="1" secao="Visão geral" titulo="Vamos preparar o primeiro semestre.">
+        <Cabecalho Icone={House} secao="Visão geral" titulo="Vamos preparar o primeiro semestre.">
           Ainda não tem matrícula aberta. Siga os passos abaixo, nessa ordem, e as matrículas ficam prontas para abrir.
         </Cabecalho>
         <PassoAPasso
@@ -133,8 +138,12 @@ export default function VisaoGeral() {
   }
 
   async function encerrar() {
-    const pergunta = `Encerrar as matrículas de ${periodo.semestre}? Disciplinas com menos de 3 alunos serão canceladas. Não dá para desfazer.`
-    if (!window.confirm(pergunta)) return
+    const certeza = await confirmar({
+      titulo: `Encerrar as matrículas de ${periodo.semestre}?`,
+      texto: 'Turmas com menos de 3 alunos são canceladas. Não dá para desfazer.',
+      acao: 'Encerrar matrículas',
+    })
+    if (!certeza) return
     setFalha(null)
     try {
       await api(`/secretaria/periodos/${periodo.id}/encerramento`, { metodo: 'POST' })
@@ -146,7 +155,6 @@ export default function VisaoGeral() {
 
   const todas = ofertas ?? []
   const contar = (grupo) => todas.filter((o) => grupoDaOferta(o) === grupo).length
-  const atencao = todas.filter((o) => ['risco', 'cheia'].includes(grupoDaOferta(o)))
   const agora = new Date()
   const estado = periodo.encerrado
     ? ['encerradas', 'selo-cinza']
@@ -159,12 +167,16 @@ export default function VisaoGeral() {
     .filter((o) => filtro === 'todas' || grupoDaOferta(o) === filtro)
     .filter((o) => !termo || normalizar(`${o.disciplina} ${o.codigo} ${o.professor}`).includes(termo))
     .sort((a, b) =>
-      ordem === 'menos' ? a.inscritos - b.inscritos : ordem === 'mais' ? b.inscritos - a.inscritos : a.disciplina.localeCompare(b.disciplina),
+      ordem === 'menos'
+        ? a.inscritos - b.inscritos
+        : ordem === 'mais'
+          ? b.inscritos - a.inscritos
+          : a.disciplina.localeCompare(b.disciplina),
     )
 
   return (
     <>
-      <Cabecalho numero="1" secao="Visão geral" titulo="O semestre em um só lugar." />
+      <Cabecalho Icone={House} secao="Visão geral" titulo="O semestre em um só lugar." />
       <Aviso>{falha}</Aviso>
 
       <section className="cartao periodo" aria-label="Período de matrículas">
@@ -197,45 +209,12 @@ export default function VisaoGeral() {
         </div>
       </section>
 
-      {ofertas && !periodo.encerrado && (
-        <section className="cartao cartao-liso atencao" aria-labelledby="titulo-atencao">
-          <div className="titulo-lista">
-            <h2 id="titulo-atencao">Precisa da sua atenção</h2>
-            <p>{atencao.length === 0 ? 'Nada por agora' : `${atencao.length} disciplinas`}</p>
-          </div>
-          {atencao.length === 0 ? (
-            <p className="atencao-ok">
-              <CheckCircle size={20} weight="bold" aria-hidden="true" />
-              Nenhuma turma corre risco de ser cancelada e nenhuma está cheia.
-            </p>
-          ) : (
-            <ul>
-              {atencao.map((oferta) => {
-                const risco = grupoDaOferta(oferta) === 'risco'
-                return (
-                  <li key={oferta.id}>
-                    <WarningCircle size={22} weight="bold" className={risco ? 'icone-alerta' : 'icone-neutro'} aria-hidden="true" />
-                    <span>
-                      <b>{oferta.disciplina}</b>{' '}
-                      {risco
-                        ? `tem ${oferta.inscritos} ${oferta.inscritos === 1 ? 'aluno' : 'alunos'}. Faltam ${oferta.minimo - oferta.inscritos} para não ser cancelada.`
-                        : 'está cheia. Novos alunos não conseguem entrar.'}
-                    </span>
-                    <span className="miudo">{oferta.professor}</span>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </section>
-      )}
-
       {ofertas && todas.length > 0 && (
         <section className="secao-lista" aria-labelledby="titulo-ofertas">
           <BarraDeLista
             busca={busca}
             aoBuscar={setBusca}
-            dica="Buscar disciplina, código ou professor"
+            dica="Buscar disciplina ou professor"
             rotuloBusca="Buscar disciplina"
             filtro={{ valor: filtro, aoMudar: setFiltro, opcoes: FILTROS }}
             ordem={{ valor: ordem, aoMudar: setOrdem, opcoes: ORDENS }}
@@ -253,96 +232,55 @@ export default function VisaoGeral() {
             {lista.length === 0 ? (
               <EstadoVazio titulo="Nenhuma disciplina com esse filtro">Tente outra busca ou outro filtro.</EstadoVazio>
             ) : (
-              <div className="tabela">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Disciplina</th>
-                      <th>Professor</th>
-                      <th>Alunos</th>
-                      <th>Situação</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {lista.map((oferta) => (
-                      <tr key={oferta.id}>
-                        <td>
-                          <div className="celula">
-                            <span className="tile" aria-hidden="true">
-                              {oferta.codigo}
-                            </span>
-                            <b>{oferta.disciplina}</b>
-                          </div>
-                        </td>
-                        <td>
-                          <div className="celula">
-                            <span className="avatar" aria-hidden="true">
-                              {iniciais(oferta.professor)}
-                            </span>
-                            <span>{oferta.professor}</span>
-                          </div>
-                        </td>
-                        <td>
-                          <Vagas oferta={oferta} />
-                        </td>
-                        <td>
-                          <Situacao oferta={oferta} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <Paginado key={`${busca}|${filtro}|${ordem}`} itens={lista} porPagina={8}>
+                {(pagina) => (
+                  <div className="tabela">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Disciplina</th>
+                          <th>Professor</th>
+                          <th>Alunos</th>
+                          <th>Situação</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {pagina.map((oferta) => (
+                          <tr key={oferta.id}>
+                            <td>
+                              <div className="celula">
+                                <span className="tile" aria-hidden="true">
+                                  {oferta.codigo}
+                                </span>
+                                <b>{oferta.disciplina}</b>
+                              </div>
+                            </td>
+                            <td>
+                              <div className="celula">
+                                <span className="avatar" aria-hidden="true">
+                                  {iniciais(oferta.professor)}
+                                </span>
+                                <span>{oferta.professor}</span>
+                              </div>
+                            </td>
+                            <td>
+                              <Vagas oferta={oferta} />
+                            </td>
+                            <td>
+                              <Situacao oferta={oferta} />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </Paginado>
             )}
           </div>
         </section>
       )}
 
-      <section className="cartao cartao-liso" aria-labelledby="titulo-cobranca">
-        <div className="titulo-lista">
-          <h2 id="titulo-cobranca">Últimos avisos à cobrança</h2>
-          <p>A cada mudança na grade, a cobrança recebe a lista nova.</p>
-          <Link to="/periodos" className="botao botao-suave">
-            Ver todos
-          </Link>
-        </div>
-        {cobrancas.length === 0 ? (
-          <EstadoVazio Icone={CreditCard} titulo="Nenhum aviso ainda">
-            Quando um aluno mexer na grade, o aviso aparece aqui.
-          </EstadoVazio>
-        ) : (
-          <div className="tabela">
-            <table>
-              <thead>
-                <tr>
-                  <th>Quando</th>
-                  <th>Aluno</th>
-                  <th>Disciplinas cobradas</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[...cobrancas]
-                  .sort((a, b) => b.enviadaEm.localeCompare(a.enviadaEm))
-                  .slice(0, 5)
-                  .map((c) => (
-                    <tr key={c.id}>
-                      <td>{dataHora(c.enviadaEm)}</td>
-                      <td>
-                        <div className="celula">
-                          <span className="avatar" aria-hidden="true">
-                            {iniciais(nomeDe(alunos, c.alunoId))}
-                          </span>
-                          <b>{nomeDe(alunos, c.alunoId)}</b>
-                        </div>
-                      </td>
-                      <td>{c.disciplinaIds.map((id) => nomeDe(disciplinas, id)).join(', ') || 'Nenhuma'}</td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
     </>
   )
 }

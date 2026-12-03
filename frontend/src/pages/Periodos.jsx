@@ -1,7 +1,10 @@
 import { CalendarBlank, CreditCard } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { api } from '../api.js'
-import { Aviso, Cabecalho, dataHora, EstadoVazio, iniciais, useDados } from '../comum.jsx'
+import { confirmar } from '../confirmar.js'
+import { errosDo } from '../validar.js'
+import Paginado from '../componentes/Paginado.jsx'
+import { Aviso, Cabecalho, dataHora, EstadoVazio, iniciais, Siglas, useDados } from '../comum.jsx'
 
 export default function Periodos() {
   const { dados, erro, recarregar } = useDados(
@@ -12,11 +15,16 @@ export default function Periodos() {
   )
   const [falha, setFalha] = useState(null)
   const [sucesso, setSucesso] = useState(null)
+  const [erros, setErros] = useState({})
 
   if (!dados) return erro ? <Aviso>{erro}</Aviso> : <p className="carregando">Carregando…</p>
   const [periodos, cobrancas, alunos, disciplinas] = dados
   const nomeDe = (lista, id) => lista.find((item) => item.id === id)?.nome ?? '—'
   const emAndamento = periodos.find((p) => !p.encerrado)
+  // Cada mudança gera um aviso com a lista completa; só o mais recente de cada aluno no semestre vale.
+  const valendo = [...cobrancas]
+    .sort((a, b) => b.enviadaEm.localeCompare(a.enviadaEm))
+    .filter((c, i, todos) => todos.findIndex((x) => x.alunoId === c.alunoId && x.semestre === c.semestre) === i)
 
   async function executar(caminho, corpo, mensagem) {
     setFalha(null)
@@ -32,6 +40,9 @@ export default function Periodos() {
 
   function abrir(evento) {
     evento.preventDefault()
+    const problemas = errosDo(evento.currentTarget)
+    setErros(problemas)
+    if (Object.keys(problemas).length > 0) return
     const form = new FormData(evento.currentTarget)
     executar(
       '/secretaria/periodos',
@@ -44,128 +55,180 @@ export default function Periodos() {
     )
   }
 
-  function encerrar(periodo) {
-    const pergunta = `Encerrar as matrículas de ${periodo.semestre}? Disciplinas com menos de 3 alunos serão canceladas. Não dá para desfazer.`
-    if (window.confirm(pergunta)) {
+  async function encerrar(periodo) {
+    const certeza = await confirmar({
+      titulo: `Encerrar as matrículas de ${periodo.semestre}?`,
+      texto: 'Turmas com menos de 3 alunos são canceladas. Não dá para desfazer.',
+      acao: 'Encerrar matrículas',
+    })
+    if (certeza) {
       executar(`/secretaria/periodos/${periodo.id}/encerramento`, undefined, 'Matrículas encerradas.')
     }
   }
 
   return (
     <>
-      <Cabecalho numero="2" secao="Períodos" titulo="Quando dá para se matricular." />
+      <Cabecalho Icone={CalendarBlank} secao="Períodos" titulo="Quando dá para se matricular." />
       <Aviso>{falha}</Aviso>
       <Aviso tipo="sucesso">{sucesso}</Aviso>
 
-      <div className="duas-colunas">
-        <section className="cartao cartao-liso" aria-labelledby="titulo-periodos">
-          <div className="titulo-lista">
-            <h2 id="titulo-periodos">Períodos</h2>
-            <p>{periodos.length} no total</p>
+      {!emAndamento && (
+        <form
+          className="cartao formulario formulario-largo"
+          onSubmit={abrir}
+          onInput={(e) => erros[e.target.name] && setErros({ ...erros, [e.target.name]: undefined })}
+          noValidate
+        >
+          <div className="formulario-topo">
+            <span className="faixa-icone" aria-hidden="true">
+              <CalendarBlank size={22} weight="bold" />
+            </span>
+            <h2>Novo período</h2>
           </div>
-          {periodos.length === 0 ? (
-            <EstadoVazio Icone={CalendarBlank} titulo="Nenhum período criado ainda">
-              Crie o primeiro no formulário ao lado.
-            </EstadoVazio>
-          ) : (
-            <div className="tabela">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Semestre</th>
-                    <th>De</th>
-                    <th>Até</th>
-                    <th className="direita">Situação</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {periodos.map((p) => (
-                    <tr key={p.id}>
-                      <td>
-                        <b>{p.semestre}</b>
-                      </td>
-                      <td>{dataHora(p.inicio)}</td>
-                      <td>{dataHora(p.fim)}</td>
-                      <td className="acoes-tabela">
-                        {p.encerrado ? (
-                          <span className="selo selo-cinza">Encerrado</span>
-                        ) : (
-                          <button className="botao botao-escuro" onClick={() => encerrar(p)}>
-                            Encerrar matrículas
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          <div className="campos">
+            <div className="campo col-4">
+              <label htmlFor="campo-semestre">Semestre</label>
+              <input
+                id="campo-semestre"
+                name="semestre"
+                placeholder="Ex.: 2027/2"
+                pattern="\d{4}/[12]"
+                title="Use o formato 2027/1."
+                required
+                aria-invalid={erros.semestre ? true : undefined}
+              />
+              {erros.semestre && <small className="erro-campo">{erros.semestre}</small>}
             </div>
-          )}
-        </section>
-
-        <form className="cartao formulario" onSubmit={abrir}>
-          <h2>Novo período</h2>
-          {emAndamento ? (
-            <p className="miudo">Encerre o período de {emAndamento.semestre} para criar outro.</p>
-          ) : (
-            <>
-              <label>
-                Semestre
-                <input name="semestre" placeholder="2027/1" pattern="\d{4}/[12]" required />
-              </label>
-              <label>
-                Primeiro dia
-                <input name="inicio" type="datetime-local" required />
-              </label>
-              <label>
-                Último dia
-                <input name="fim" type="datetime-local" required />
-              </label>
-              <button className="botao botao-grande">Criar período</button>
-            </>
-          )}
+            <div className="campo col-4">
+              <label htmlFor="campo-inicio">Primeiro dia</label>
+              <input
+                id="campo-inicio"
+                name="inicio"
+                type="datetime-local"
+                required
+                aria-invalid={erros.inicio ? true : undefined}
+              />
+              {erros.inicio && <small className="erro-campo">{erros.inicio}</small>}
+            </div>
+            <div className="campo col-4">
+              <label htmlFor="campo-fim">Último dia</label>
+              <input
+                id="campo-fim"
+                name="fim"
+                type="datetime-local"
+                required
+                aria-invalid={erros.fim ? true : undefined}
+              />
+              {erros.fim && <small className="erro-campo">{erros.fim}</small>}
+            </div>
+          </div>
+          <div className="acoes-formulario">
+            <button className="botao">Criar período</button>
+          </div>
         </form>
-      </div>
+      )}
+
+      <section className="cartao cartao-liso" aria-labelledby="titulo-periodos">
+        <div className="titulo-lista">
+          <h2 id="titulo-periodos">Períodos</h2>
+          <p>{emAndamento ? `Para criar outro, encerre ${emAndamento.semestre}.` : `${periodos.length} no total`}</p>
+        </div>
+        {periodos.length === 0 ? (
+          <EstadoVazio previa Icone={CalendarBlank} titulo="Nenhum período criado ainda">
+            Crie o primeiro no formulário acima.
+          </EstadoVazio>
+        ) : (
+          <Paginado itens={periodos} porPagina={5}>
+            {(pagina) => (
+              <div className="tabela">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Semestre</th>
+                      <th>Quando</th>
+                      <th className="direita">Situação</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pagina.map((p) => (
+                      <tr key={p.id}>
+                        <td>
+                          <div className="celula">
+                            <span className="tile" aria-hidden="true">
+                              <CalendarBlank size={22} />
+                            </span>
+                            <b>{p.semestre}</b>
+                          </div>
+                        </td>
+                        <td>
+                          {dataHora(p.inicio)}
+                          <br />
+                          até {dataHora(p.fim)}
+                        </td>
+                        <td className="acoes-tabela">
+                          {p.encerrado ? (
+                            <span className="selo selo-cinza">Encerrado</span>
+                          ) : (
+                            <button className="botao botao-escuro" onClick={() => encerrar(p)}>
+                              Encerrar matrículas
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Paginado>
+        )}
+      </section>
 
       <section className="cartao cartao-liso" aria-labelledby="titulo-cobranca">
         <div className="titulo-lista">
-          <h2 id="titulo-cobranca">Avisos enviados à cobrança</h2>
-          <p>Simulação do sistema externo. O aviso mais recente de cada aluno substitui os anteriores.</p>
+          <h2 id="titulo-cobranca">Cobrança do semestre</h2>
+          <p>O que cada aluno deve pagar agora. A cobrança é um sistema externo, simulado aqui.</p>
         </div>
-        {cobrancas.length === 0 ? (
-          <EstadoVazio Icone={CreditCard} titulo="Nenhum aviso até agora">
-            Quando um aluno mexer na grade, o aviso aparece aqui.
+        {valendo.length === 0 ? (
+          <EstadoVazio previa Icone={CreditCard} titulo="Nada para cobrar ainda">
+            Quando um aluno escolher uma disciplina, ele aparece aqui.
           </EstadoVazio>
         ) : (
-          <div className="tabela">
-            <table>
-              <thead>
-                <tr>
-                  <th>Quando</th>
-                  <th>Aluno</th>
-                  <th>Semestre</th>
-                  <th>Disciplinas cobradas</th>
-                </tr>
-              </thead>
-              <tbody>
-                {cobrancas.map((c) => (
-                  <tr key={c.id}>
-                    <td>{dataHora(c.enviadaEm)}</td>
-                    <td>
-                      <div className="celula">
-                        <span className="avatar" aria-hidden="true">
-                          {iniciais(nomeDe(alunos, c.alunoId))}
-                        </span>
-                        <b>{nomeDe(alunos, c.alunoId)}</b>
-                      </div>
-                    </td>
-                    <td>{c.semestre}</td>
-                    <td>{c.disciplinaIds.map((id) => nomeDe(disciplinas, id)).join(', ') || 'Nenhuma'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Paginado itens={valendo} porPagina={8}>
+            {(pagina) => (
+              <div className="tabela">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Aluno</th>
+                      <th>Semestre</th>
+                      <th>Disciplinas cobradas</th>
+                      <th>Atualizado em</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pagina.map((c) => (
+                      <tr key={c.id}>
+                        <td>
+                          <div className="celula">
+                            <span className="avatar" aria-hidden="true">
+                              {iniciais(nomeDe(alunos, c.alunoId))}
+                            </span>
+                            <b>{nomeDe(alunos, c.alunoId)}</b>
+                          </div>
+                        </td>
+                        <td>{c.semestre}</td>
+                        <td>
+                          <Siglas disciplinas={disciplinas.filter((d) => c.disciplinaIds.includes(d.id))} />
+                        </td>
+                        <td>{dataHora(c.enviadaEm)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Paginado>
         )}
       </section>
     </>

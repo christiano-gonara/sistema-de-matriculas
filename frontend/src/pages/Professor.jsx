@@ -1,6 +1,7 @@
-import { BookOpen, UserPlus } from '@phosphor-icons/react'
+import { BookOpen, ChalkboardTeacher, UserPlus } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
+import Paginado from '../componentes/Paginado.jsx'
 import BarraDeLista from '../componentes/BarraDeLista.jsx'
 import { Aviso, Cabecalho, EstadoVazio, iniciais, normalizar, Situacao, useDados } from '../comum.jsx'
 
@@ -34,7 +35,7 @@ function ListaDeAlunos({ oferta }) {
   if (alunos.length === 0) {
     return (
       <div className="cartao cartao-liso">
-        <EstadoVazio Icone={UserPlus} titulo="Ninguém se matriculou ainda">
+        <EstadoVazio previa Icone={UserPlus} titulo="Ninguém se matriculou ainda">
           Assim que um aluno escolher {oferta.disciplina}, ele aparece aqui. A turma precisa de pelo menos{' '}
           {oferta.minimo} alunos para acontecer.
         </EstadoVazio>
@@ -66,31 +67,35 @@ function ListaDeAlunos({ oferta }) {
         {lista.length === 0 ? (
           <EstadoVazio titulo="Ninguém com esse nome">Tente buscar por outro nome ou registro.</EstadoVazio>
         ) : (
-          <div className="tabela">
-            <table>
-              <thead>
-                <tr>
-                  <th>Aluno</th>
-                  <th>Registro</th>
-                </tr>
-              </thead>
-              <tbody>
-                {lista.map((aluno) => (
-                  <tr key={aluno.registro}>
-                    <td>
-                      <div className="celula">
-                        <span className="avatar" aria-hidden="true">
-                          {iniciais(aluno.nome)}
-                        </span>
-                        <b>{aluno.nome}</b>
-                      </div>
-                    </td>
-                    <td>{aluno.registro}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Paginado key={`${busca}|${ordem}`} itens={lista} porPagina={10}>
+            {(pagina) => (
+              <div className="tabela">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Aluno</th>
+                      <th>Registro</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pagina.map((aluno) => (
+                      <tr key={aluno.registro}>
+                        <td>
+                          <div className="celula">
+                            <span className="avatar" aria-hidden="true">
+                              {iniciais(aluno.nome)}
+                            </span>
+                            <b>{aluno.nome}</b>
+                          </div>
+                        </td>
+                        <td>{aluno.registro}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Paginado>
         )}
         <p className="rodape-lista">A lista se atualiza enquanto as matrículas estão abertas.</p>
       </div>
@@ -108,7 +113,7 @@ export default function Professor() {
 
   return (
     <>
-      <Cabecalho numero="1" secao="Minhas turmas" titulo="Quem está nas suas turmas.">
+      <Cabecalho Icone={ChalkboardTeacher} secao="Minhas turmas" titulo="Quem está nas suas turmas.">
         Escolha uma disciplina para ver quem se matriculou.
       </Cabecalho>
 
@@ -159,8 +164,8 @@ export default function Professor() {
                   <dd>{Math.max(atual.maximo - atual.inscritos, 0)}</dd>
                 </div>
                 <div>
-                  <dt>Para confirmar</dt>
-                  <dd>{Math.max(atual.minimo - atual.inscritos, 0) || '—'}</dd>
+                  <dt>Mínimo de {atual.minimo} alunos</dt>
+                  <dd>{atual.inscritos >= atual.minimo ? 'Atingido' : `Faltam ${atual.minimo - atual.inscritos}`}</dd>
                 </div>
                 <div>
                   <dt>Semestre</dt>
