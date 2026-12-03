@@ -70,10 +70,25 @@ cp backend/.env.example backend/.env
 |---|---|
 | `MONGODB_URI` | Conexão do Atlas. Sem ela, usa o Mongo local na porta 27027 |
 | `APP_SECRETARIA_SENHA` | Cria o usuário `secretaria` no primeiro uso (8 caracteres ou mais) |
-| `APP_LOGIN_RAPIDO` | Opcional (padrão `false`): com `true`, a tela de login mostra acesso rápido a `aluno1`, `helena` e `secretaria`, sem senha. Só aceita pedidos do próprio computador; não ligue em servidor publicado |
-| `APP_DEMO_SENHA` | Opcional: em banco sem cursos, cria dados de demonstração com os usuários `helena`, `rui` e `aluno1` a `aluno4` |
+| `APP_LOGIN_RAPIDO` | Opcional (padrão `false`): com `true`, as telas mostram a área **Para testar · Cenários de uso**, que entra sem senha nas contas de exemplo. Só aceita pedidos do próprio computador; não ligue em servidor publicado |
+| `APP_DEMO_SENHA` | Opcional: em banco sem cursos, monta os cenários de exemplo (veja abaixo). Também libera o botão **Restaurar cenários**, que **apaga os dados do banco configurado** (menos a conta da secretaria) e monta tudo de novo |
 
 O arquivo `backend/.env` não é versionado.
+
+### Cenários de uso
+
+Com `APP_DEMO_SENHA` e `APP_LOGIN_RAPIDO=true`, cada conta de exemplo mostra uma situação:
+
+| Conta | Perfil | O que mostra |
+|---|---|---|
+| `ana` | Aluno | Grade pela metade, com uma alternativa em turma que pode ser cancelada |
+| `bruno` | Aluno | Primeiro acesso, sem nenhuma disciplina |
+| `diego` | Aluno | Grade completa (4 + 2) |
+| `helena` | Professor | Turma cheia (DIAW, 60 alunos) e turma em risco (IHC) |
+| `carla` | Professor | Turma sem ninguém matriculado |
+| `secretaria` | Secretaria | Visão geral com matrículas abertas |
+
+Em um banco que já tinha os dados de exemplo antigos, clique em **Restaurar cenários** para montar estes.
 
 ### 2. Banco local (opcional com Atlas)
 

@@ -10,6 +10,7 @@ import {
 import { useEffect, useState } from 'react'
 import { Navigate, NavLink, Route, Routes, useNavigate } from 'react-router'
 import { api } from './api.js'
+import CenariosDeTeste from './componentes/CenariosDeTeste.jsx'
 import Pagina from './componentes/Pagina.jsx'
 import Aluno from './pages/Aluno.jsx'
 import Cadastro from './pages/Cadastro.jsx'
@@ -51,11 +52,12 @@ export default function App() {
 
   if (sessao === undefined) return <p className="carregando">Carregando…</p>
 
+  const aoEntrar = (nova) => {
+    setSessao(nova)
+    navegar(INICIO[nova.perfil], { replace: true })
+  }
+
   if (sessao === null) {
-    const aoEntrar = (nova) => {
-      setSessao(nova)
-      navegar(INICIO[nova.perfil], { replace: true })
-    }
     return (
       <Routes>
         <Route
@@ -127,6 +129,7 @@ export default function App() {
       ) : (
         <main className="conteudo">{rotas}</main>
       )}
+      <CenariosDeTeste key={sessao.login} sessao={sessao} aoEntrar={aoEntrar} />
     </Pagina>
   )
 }

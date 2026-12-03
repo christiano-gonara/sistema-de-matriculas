@@ -30,7 +30,7 @@ class AuthController {
     record Credenciais(@NotBlank String login, @NotBlank String senha) {
     }
 
-    record Sessao(String nome, Perfil perfil) {
+    record Sessao(String nome, Perfil perfil, String login) {
     }
 
     private final AuthenticationManager autenticador;
@@ -76,6 +76,6 @@ class AuthController {
 
     private Sessao sessao(Principal principal) {
         Usuario usuario = usuarioLogado.como(principal, Usuario.class);
-        return new Sessao(usuario.getNome(), usuario.getPerfil());
+        return new Sessao(usuario.getNome(), usuario.getPerfil(), usuario.getLogin());
     }
 }

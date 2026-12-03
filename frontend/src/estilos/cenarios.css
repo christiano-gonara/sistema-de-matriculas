@@ -1,0 +1,20 @@
+/* Área "Para testar": cartões que entram nas contas de exemplo. Só aparece em testes locais. */
+.cenarios { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-5); border: 1.5px dashed #c3c8d1; border-radius: var(--raio-cartao); background: rgb(255 255 255 / 0.35); }
+.cenarios-topo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.cenarios-etiqueta { padding: 4px 10px; border-radius: 999px; background: #e9ecf1; color: var(--texto-suave); font-size: var(--fs-mini); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.cenarios-topo h2 { font-size: 17px; letter-spacing: -0.02em; }
+.cenarios-topo p { color: var(--texto-suave); font-size: var(--fs-label); }
+
+.cenarios-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: var(--space-3); }
+.cenario { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: var(--space-5) var(--space-3); border: 1px solid var(--borda); border-radius: var(--raio); background: var(--branco); color: var(--texto); font: inherit; text-align: center; cursor: pointer; }
+.cenario:hover:not(:disabled) { box-shadow: 0 0 0 1.5px var(--marca), 0 12px 24px -14px rgb(23 59 120 / 0.4); }
+.cenario:disabled { cursor: default; }
+.cenario .tile { width: 44px; height: 44px; border-radius: 13px; margin-bottom: 6px; }
+.cenario b { font-size: 16px; font-weight: 800; letter-spacing: -0.015em; }
+.cenario-nome { color: var(--texto-suave); font-size: var(--fs-label); }
+.cenario-detalhes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 4px; }
+.cenario-detalhes span { padding: 3px 9px; border-radius: 999px; background: #f0f2f5; font-size: 12px; font-weight: 700; }
+.cenario-atual { border-color: transparent; background: #f4f8ff; box-shadow: 0 0 0 2px var(--marca); }
+.cenario-aqui { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 3px 10px; border-radius: 999px; background: var(--tinta); color: var(--marca-forte); font-size: 12px; font-weight: 800; }
+.cenario-restaurar { border-style: dashed; border-color: #b7c6e2; }
+.cenario-restaurar .tile { color: var(--marca); }
