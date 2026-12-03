@@ -28,7 +28,7 @@
 
 ## Links úteis
 
-- [Diagramas UML (fontes em PlantUML)](docs/uml)
+- [Diagramas UML por versão](docs/uml)
 - [Template deste README](https://github.com/joaopauloaramuni/desenvolvimento-e-integracao-de-aplicacoes-web/blob/main/TEMPLATES/template_README.md)
 
 ## Sobre o projeto
@@ -146,20 +146,215 @@ Como **secretaria**, quero encerrar o período para definir quais disciplinas v�
 
 ## Modelos
 
-Os diagramas são escritos em PlantUML, com uma pasta por versão em `docs/uml`. Ao corrigir com o feedback das aulas, é criada uma versão nova e as anteriores são mantidas.
+Os diagramas são escritos em Mermaid, com uma pasta por versão em `docs/uml`; abaixo está a versão atual. Ao corrigir com o feedback das aulas, é criada uma versão nova e as anteriores são mantidas.
 
 ### Casos de uso
 
-![Diagrama de casos de uso, versão 1](docs/uml/v1/casos-de-uso.png)
+```mermaid
+flowchart LR
+  Usuario["«ator»<br/>Usuário"]
+  Aluno["«ator»<br/>Aluno"]
+  Professor["«ator»<br/>Professor"]
+  Secretaria["«ator»<br/>Secretaria"]
+  Relogio["Relógio<br/>«tempo»"]
+  Cobranca["Sistema de Cobranças<br/>«sistema externo»"]
+
+  Aluno -. é um .-> Usuario
+  Professor -. é um .-> Usuario
+  Secretaria -. é um .-> Usuario
+
+  subgraph Sistema["Sistema de Matrículas"]
+    UC01(["UC01 Autenticar-se"])
+    UC02(["UC02 Consultar ofertas do currículo"])
+    UC03(["UC03 Matricular-se em disciplina"])
+    UC04(["UC04 Cancelar matrícula"])
+    UC05(["UC05 Notificar cobrança"])
+    UC06(["UC06 Consultar alunos matriculados"])
+    UC07(["UC07 Manter cursos"])
+    UC08(["UC08 Manter disciplinas"])
+    UC09(["UC09 Manter professores"])
+    UC10(["UC10 Manter alunos"])
+    UC11(["UC11 Gerar currículo do semestre"])
+    UC12(["UC12 Abrir período de matrículas"])
+    UC13(["UC13 Encerrar período de matrículas"])
+    UC14(["UC14 Ativar ou cancelar disciplinas"])
+  end
+
+  Usuario --- UC01
+  Aluno --- UC02 & UC03 & UC04
+  Professor --- UC06
+  Secretaria --- UC07 & UC08 & UC09 & UC10 & UC11 & UC12 & UC13
+  Relogio --- UC13
+  UC05 --- Cobranca
+
+  UC03 -. «include» .-> UC05
+  UC04 -. «include» .-> UC05
+  UC13 -. «include» .-> UC14
+  UC14 -. «include» .-> UC05
+```
 
 ### Classes
 
-![Diagrama de classes, versão 1](docs/uml/v1/classes.png)
-
-Para gerar as imagens novamente:
-
-```bash
-docker run --rm -v "$PWD/docs/uml/v1:/data" -w /data plantuml/plantuml -tpng "*.puml"
+```mermaid
+classDiagram
+  direction TB
+  class Usuario {
+    <<abstract>>
+    -String id
+    -String nome
+    -String login
+    -String senhaHash
+    -Perfil perfil
+  }
+  class Aluno {
+    -String registro
+    -String cursoId
+  }
+  class Professor {
+    -String registro
+  }
+  class Secretaria
+  class Perfil {
+    <<enumeration>>
+    ALUNO
+    PROFESSOR
+    SECRETARIA
+  }
+  class Curso {
+    -String id
+    -String nome
+    -int creditos
+    -Set~String~ disciplinaIds
+    +possuiDisciplina(disciplinaId) boolean
+  }
+  class Disciplina {
+    -String id
+    -String codigo
+    -String nome
+    -int creditos
+  }
+  class Curriculo {
+    -String id
+    -String semestre
+    -String cursoId
+    -Set~String~ ofertaIds
+  }
+  class Oferta {
+    +int MINIMO_ALUNOS = 3$
+    +int MAXIMO_ALUNOS = 60$
+    -String id
+    -String semestre
+    -String disciplinaId
+    -String professorId
+    -Set~String~ alunoIds
+    -SituacaoOferta situacao
+    +temVaga() boolean
+    +aceitaMatriculas() boolean
+    +atingiuMinimo() boolean
+  }
+  class SituacaoOferta {
+    <<enumeration>>
+    ABERTA
+    ATIVA
+    CANCELADA
+  }
+  class Matricula {
+    +int MAXIMO_OBRIGATORIAS = 4$
+    +int MAXIMO_OPTATIVAS = 2$
+    -String id
+    -String alunoId
+    -String semestre
+    -List~ItemMatricula~ itens
+    -Long versao
+    +adicionar(ofertaId, tipo) void
+    +remover(ofertaId) void
+    +possui(ofertaId) boolean
+  }
+  class ItemMatricula {
+    -String ofertaId
+    -TipoEscolha tipo
+  }
+  class TipoEscolha {
+    <<enumeration>>
+    OBRIGATORIA
+    OPTATIVA
+  }
+  class PeriodoMatricula {
+    -String id
+    -String semestre
+    -Instant inicio
+    -Instant fim
+    -boolean encerrado
+    +estaAberto(agora) boolean
+    +venceu(agora) boolean
+    +encerrar() void
+  }
+  class NotificacaoCobranca {
+    -String id
+    -String alunoId
+    -String semestre
+    -List~String~ disciplinaIds
+    -Instant enviadaEm
+  }
+  class MatriculaService {
+    +matricular(aluno, ofertaId, tipo) Matricula
+    +cancelar(aluno, ofertaId) Matricula
+  }
+  class PeriodoService {
+    +abrir(semestre, inicio, fim) PeriodoMatricula
+    +encerrar(periodoId) PeriodoMatricula
+    +encerrarVencidos() void
+  }
+  class CurriculoService {
+    +gerar(semestre, cursoId, professorPorDisciplina) Curriculo
+  }
+  class CadastroService {
+    +salvarDisciplina(id, codigo, nome, creditos) Disciplina
+    +excluirDisciplina(id) void
+    +salvarCurso(id, nome, creditos, disciplinaIds) Curso
+    +excluirCurso(id) void
+    +salvarAluno(id, nome, login, senha, registro, cursoId) Aluno
+    +salvarProfessor(id, nome, login, senha, registro) Professor
+    +excluirUsuario(id, perfil) void
+  }
+  class CobrancaService {
+    +notificar(matricula) void
+  }
+  class SistemaCobranca {
+    <<interface>>
+    +notificar(alunoId, semestre, disciplinaIds) void
+  }
+  class CobrancaSimulada
+  class VagaRepository {
+    <<interface>>
+    +ocuparVaga(ofertaId, alunoId) boolean
+    +liberarVaga(ofertaId, alunoId) boolean
+    +apurar(semestre) void
+  }
+  Usuario <|-- Aluno
+  Usuario <|-- Professor
+  Usuario <|-- Secretaria
+  Curso "1" o-- "*" Disciplina
+  Curriculo "*" --> "1" Curso
+  Curriculo "*" o-- "1..*" Oferta
+  Oferta "*" --> "1" Disciplina
+  Oferta "*" --> "1" Professor
+  Oferta "*" --> "0..60" Aluno
+  Aluno "*" --> "1" Curso
+  Aluno "1" -- "*" Matricula
+  Matricula "1" *-- "0..6" ItemMatricula
+  ItemMatricula "*" --> "1" Oferta
+  ItemMatricula ..> TipoEscolha
+  Oferta ..> SituacaoOferta
+  Usuario ..> Perfil
+  NotificacaoCobranca "*" --> "1" Aluno
+  SistemaCobranca <|.. CobrancaSimulada
+  CobrancaService --> SistemaCobranca
+  MatriculaService --> CobrancaService
+  MatriculaService --> VagaRepository
+  PeriodoService --> CobrancaService
+  PeriodoService --> VagaRepository
+  CobrancaSimulada ..> NotificacaoCobranca
 ```
 
 ## Tecnologias
@@ -179,7 +374,27 @@ Decisões principais:
 - **Limite de 4 + 2:** validado no domínio e protegido por controle de versão (`@Version`) e índice único por aluno e semestre.
 - **Encerramento:** manual pela secretaria ou automático quando o prazo vence (verificação a cada minuto).
 
-![Diagrama de componentes, versão 1](docs/uml/v1/arquitetura.png)
+```mermaid
+flowchart LR
+  subgraph Navegador
+    Web["React + Vite"]
+  end
+  subgraph API["API Spring Boot"]
+    Seg["Segurança<br/>(sessão e CSRF)"]
+    Ctl["Controllers"]
+    Svc["Services"]
+    Rep["Repositories"]
+    Porta(("SistemaCobranca"))
+    Sim["CobrancaSimulada"]
+  end
+  Db[("MongoDB Atlas")]
+
+  Web -- "JSON /api" --> Seg
+  Seg --> Ctl --> Svc --> Rep --> Db
+  Svc --> Porta
+  Sim -. implementa .-> Porta
+  Sim --> Rep
+```
 
 ## Instalação e execução
 
@@ -266,7 +481,7 @@ frontend/src/
   componentes/  topo, rodapé, busca e filtro, páginas e cenários de teste
   estilos/      CSS por assunto e por tela
   api.js        chamadas à API
-docs/           diagramas UML e imagens do README
+docs/           diagramas UML (Mermaid) e prints do README
 ```
 
 ## Demonstração
@@ -326,7 +541,7 @@ São testes de integração das regras de matrícula (incluindo disputa simultâ
 - [MongoDB Atlas](https://www.mongodb.com/docs/atlas/)
 - [React](https://react.dev/)
 - [Vite](https://vite.dev/guide/)
-- [PlantUML](https://plantuml.com/)
+- [Mermaid](https://mermaid.js.org/)
 
 ## Autor
 
