@@ -195,10 +195,25 @@ cp backend/.env.example backend/.env
 |---|---|
 | `MONGODB_URI` | Conexão do Atlas. Sem ela, usa o Mongo local na porta 27027 |
 | `APP_SECRETARIA_SENHA` | Cria o usuário `secretaria` no primeiro uso (8 caracteres ou mais) |
-| `APP_LOGIN_RAPIDO` | Opcional (padrão `false`): com `true`, a tela de login mostra acesso rápido a `aluno1`, `helena` e `secretaria`, sem senha. Só aceita pedidos do próprio computador; não ligue em servidor publicado |
-| `APP_DEMO_SENHA` | Opcional: em banco sem cursos, cria dados de demonstração com os usuários `helena`, `rui` e `aluno1` a `aluno4` |
+| `APP_LOGIN_RAPIDO` | Opcional (padrão `false`): com `true`, o login mostra acesso rápido aos três perfis e cada tela ganha uma faixa para trocar de cenário, sem senha. Só aceita pedidos do próprio computador; não ligue em servidor publicado |
+| `APP_DEMO_SENHA` | Opcional: em banco sem cursos, monta os cenários de exemplo (veja abaixo). Também libera **Restaurar dados** e os cenários da secretaria, que **apagam os dados do banco configurado** (menos a conta da secretaria) |
 
 O arquivo `backend/.env` não é versionado.
+
+#### Cenários de uso
+
+Com `APP_DEMO_SENHA` e `APP_LOGIN_RAPIDO=true`, cada conta de exemplo mostra uma situação:
+
+| Conta | Perfil | O que mostra |
+|---|---|---|
+| `ana` | Aluno | Grade pela metade, com uma alternativa em turma que pode ser cancelada |
+| `bruno` | Aluno | Primeiro acesso, sem nenhuma disciplina |
+| `diego` | Aluno | Grade completa (4 + 2) |
+| `helena` | Professor | Turma cheia (DIAW, 60 alunos) e turma em risco (IHC) |
+| `carla` | Professor | Turma sem ninguém matriculado |
+| `secretaria` | Secretaria | Começo do zero, matrículas abertas e matrículas encerradas |
+
+Se o banco não for local, o sistema pede confirmação antes de apagar. Em um banco com os dados de exemplo antigos, use **Restaurar dados**.
 
 ### 2. Banco local (opcional com Atlas)
 
@@ -246,7 +261,11 @@ backend/src/main/java/br/pucminas/matriculas/
   billing/      fronteira com o sistema de cobranças
   exception/    erros e respostas
   config/       carga inicial
-frontend/src/   telas React
+frontend/src/
+  pages/        uma tela por arquivo
+  componentes/  topo, rodapé, busca e filtro, páginas e cenários de teste
+  estilos/      CSS por assunto e por tela
+  api.js        chamadas à API
 docs/           diagramas UML e imagens do README
 ```
 
@@ -269,6 +288,10 @@ Telas com dados de demonstração.
 ### Professor: alunos da turma
 
 ![Professor: alunos da turma](docs/imagens/professor.png)
+
+### Secretaria: visão geral
+
+![Secretaria: visão geral](docs/imagens/secretaria-visao-geral.png)
 
 ### Secretaria: períodos e cobrança
 

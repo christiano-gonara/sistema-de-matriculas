@@ -1,6 +1,8 @@
+import { CalendarBlank, GraduationCap, ListChecks } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { api } from '../api.js'
-import { Aviso, Cabecalho, Situacao, useDados, Vagas } from '../comum.jsx'
+import Paginado from '../componentes/Paginado.jsx'
+import { Aviso, Cabecalho, EstadoVazio, Situacao, Vagas, iniciais, useDados } from '../comum.jsx'
 
 export default function Curriculos() {
   const { dados, erro, recarregar } = useDados(
@@ -22,9 +24,7 @@ export default function Curriculos() {
   async function gerar(evento) {
     evento.preventDefault()
     const form = evento.currentTarget
-    const professorPorDisciplina = Object.fromEntries(
-      [...new FormData(form)].filter(([, professorId]) => professorId),
-    )
+    const professorPorDisciplina = Object.fromEntries([...new FormData(form)].filter(([, professorId]) => professorId))
     setFalha(null)
     setSucesso(null)
     if (Object.keys(professorPorDisciplina).length === 0) {
@@ -57,87 +57,147 @@ export default function Curriculos() {
 
   return (
     <>
-      <Cabecalho numero="2" secao="Currículos" titulo="O que vai ter no semestre.">
+      <Cabecalho Icone={ListChecks} secao="Currículos" titulo="O que vai ter no semestre.">
         Escolha o curso e quem vai lecionar cada disciplina.
       </Cabecalho>
       <Aviso>{falha}</Aviso>
       <Aviso tipo="sucesso">{sucesso}</Aviso>
 
-      <form className="formulario" onSubmit={gerar}>
+      <form className="cartao formulario" onSubmit={gerar}>
+        <div className="formulario-topo">
+          <span className="faixa-icone" aria-hidden="true">
+            <ListChecks size={22} weight="bold" />
+          </span>
+          <h2>Montar currículo</h2>
+        </div>
         <div className="campos-lado-a-lado">
           <label>
             Semestre
-            <input
-              value={semestre}
-              onChange={(e) => setSemestre(e.target.value)}
-              pattern="\d{4}/[12]"
-              title="Use o formato 2027/1"
-              required
-            />
+            <span className="campo-icone">
+              <CalendarBlank size={18} aria-hidden="true" />
+              <input
+                value={semestre}
+                onChange={(e) => setSemestre(e.target.value)}
+                pattern="\d{4}/[12]"
+                title="Use o formato 2027/1"
+                required
+              />
+            </span>
           </label>
           <label>
             Curso
-            <select value={cursoId} onChange={(e) => setCursoId(e.target.value)} required>
-              <option value="" disabled>
-                Escolha…
-              </option>
-              {cursos.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.nome}
+            <span className="campo-icone">
+              <GraduationCap size={18} aria-hidden="true" />
+              <select value={cursoId} onChange={(e) => setCursoId(e.target.value)} required>
+                <option value="" disabled>
+                  Escolha…
                 </option>
-              ))}
-            </select>
+                {cursos.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nome}
+                  </option>
+                ))}
+              </select>
+            </span>
           </label>
         </div>
         {curso && (
           <>
             <div className="grade-linhas">
-            {disciplinas
-              .filter((d) => curso.disciplinaIds.includes(d.id))
-              .map((d) => (
-                <label key={`${curso.id}-${d.id}`} className="grade-linha">
-                  {d.nome}
-                  <select name={d.id} defaultValue="">
-                    <option value="">Não incluir</option>
-                    {professores.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.nome}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ))}
+              {disciplinas
+                .filter((d) => curso.disciplinaIds.includes(d.id))
+                .map((d) => (
+                  <label key={`${curso.id}-${d.id}`} className="grade-linha">
+                    <span className="celula">
+                      <span className="tile" aria-hidden="true">
+                        {d.codigo}
+                      </span>
+                      {d.nome}
+                    </span>
+                    <select name={d.id} defaultValue="">
+                      <option value="">Não incluir</option>
+                      {professores.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.nome}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
             </div>
             <p className="miudo">Disciplinas já incluídas continuam no currículo.</p>
-            <button className="botao botao-inicio">Salvar currículo</button>
+            <button className="botao botao-grande botao-inicio">Salvar currículo</button>
           </>
         )}
       </form>
 
+      {!curso && !ofertas && (
+        <div className="cartao cartao-liso">
+          <EstadoVazio previa Icone={ListChecks} titulo="Escolha um curso para começar">
+            As disciplinas dele aparecem aqui, para você dizer quem vai lecionar cada uma.
+          </EstadoVazio>
+        </div>
+      )}
+
       {semestres.length > 0 && (
         <div className="filtros">
           {semestres.map((s) => (
-            <button key={s} className="botao botao-leve" onClick={() => verOfertas(s)}>
+            <button key={s} className="botao botao-suave" onClick={() => verOfertas(s)}>
               Ver ofertas de {s}
             </button>
           ))}
         </div>
       )}
       {ofertas && (
-        <section className="secao-pagina">
-          <h2>Ofertas de {ofertas.semestre}</h2>
-          <ul className="lista">
-            {ofertas.lista.map((oferta) => (
-              <li key={oferta.id} className="linha">
-                <div className="linha-texto">
-                  <h3>{oferta.disciplina}</h3>
-                  <p className="miudo">{oferta.professor}</p>
-                  <Vagas oferta={oferta} />
-                </div>
-                <Situacao oferta={oferta} />
-              </li>
-            ))}
-          </ul>
+        <section className="cartao cartao-liso" aria-labelledby="titulo-ofertas">
+          <div className="titulo-lista">
+            <h2 id="titulo-ofertas">Disciplinas de {ofertas.semestre}</h2>
+            <p>{ofertas.lista.length} no total</p>
+          </div>
+          <Paginado key={ofertas.semestre} itens={ofertas.lista} porPagina={10}>
+            {(pagina) => (
+              <div className="tabela">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Disciplina</th>
+                      <th>Professor</th>
+                      <th>Alunos</th>
+                      <th>Situação</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pagina.map((oferta) => (
+                      <tr key={oferta.id}>
+                        <td>
+                          <div className="celula">
+                            <span className="tile" aria-hidden="true">
+                              {oferta.codigo}
+                            </span>
+                            <b>{oferta.disciplina}</b>
+                          </div>
+                        </td>
+                        <td>
+                          <div className="celula">
+                            <span className="avatar" aria-hidden="true">
+                              {iniciais(oferta.professor)}
+                            </span>
+                            <span>{oferta.professor}</span>
+                          </div>
+                        </td>
+                        <td>
+                          <Vagas oferta={oferta} />
+                        </td>
+                        <td>
+                          <Situacao oferta={oferta} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Paginado>
         </section>
       )}
     </>

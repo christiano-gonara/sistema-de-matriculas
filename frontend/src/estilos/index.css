@@ -1,0 +1,11 @@
+/* Junta os estilos na ordem certa: do geral para o específico de cada tela. */
+@import './base.css';
+@import './layout.css';
+@import './componentes.css';
+@import './lista.css';
+@import './cenarios.css';
+@import './paginas/inicio.css';
+@import './paginas/login.css';
+@import './paginas/aluno.css';
+@import './paginas/professor.css';
+@import './paginas/secretaria.css';

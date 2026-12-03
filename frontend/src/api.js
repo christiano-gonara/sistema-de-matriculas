@@ -44,5 +44,7 @@ export async function api(caminho, { metodo = 'GET', corpo } = {}) {
     const padrao = resposta.status === 401 ? 'Usuário ou senha não conferem.' : 'Algo deu errado. Tente de novo.'
     throw new ErroDeApi(resposta.status, dados?.detail ?? padrao)
   }
+  // Quem mostra um resumo dos dados (os cenários de teste) fica sabendo que algo mudou.
+  if (metodo !== 'GET') window.dispatchEvent(new Event('dados-mudaram'))
   return dados
 }

@@ -1,7 +1,17 @@
-import { SignOut } from '@phosphor-icons/react'
+import {
+  BookOpen,
+  CalendarBlank,
+  ChalkboardTeacher,
+  GraduationCap,
+  House,
+  ListChecks,
+  Student,
+} from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { Navigate, NavLink, Route, Routes, useNavigate } from 'react-router'
 import { api } from './api.js'
+import CenariosDeTeste from './componentes/CenariosDeTeste.jsx'
+import Pagina from './componentes/Pagina.jsx'
 import Aluno from './pages/Aluno.jsx'
 import Cadastro from './pages/Cadastro.jsx'
 import { CADASTROS } from './pages/cadastros.js'
@@ -10,19 +20,23 @@ import Inicio from './pages/Inicio.jsx'
 import Login from './pages/Login.jsx'
 import Periodos from './pages/Periodos.jsx'
 import Professor from './pages/Professor.jsx'
+import VisaoGeral from './pages/VisaoGeral.jsx'
 
-const PERFIS = {
-  ALUNO: { inicio: '/matriculas', menu: [['/matriculas', 'Matrículas']] },
-  PROFESSOR: { inicio: '/turmas', menu: [['/turmas', 'Minhas disciplinas']] },
-  SECRETARIA: {
-    inicio: '/periodos',
-    menu: [
-      ['/periodos', 'Períodos'],
-      ['/curriculos', 'Currículos'],
-      ...CADASTROS.map((cadastro) => [`/${cadastro.recurso}`, cadastro.titulo]),
-    ],
-  },
+const ICONES_CADASTRO = {
+  disciplinas: BookOpen,
+  cursos: GraduationCap,
+  professores: ChalkboardTeacher,
+  alunos: Student,
 }
+
+const MENU_SECRETARIA = [
+  ['/painel', 'Visão geral', House],
+  ['/periodos', 'Períodos', CalendarBlank],
+  ['/curriculos', 'Currículos', ListChecks],
+  ...CADASTROS.map((cadastro) => [`/${cadastro.recurso}`, cadastro.titulo, ICONES_CADASTRO[cadastro.recurso]]),
+]
+
+const INICIO = { ALUNO: '/matriculas', PROFESSOR: '/turmas', SECRETARIA: '/painel' }
 
 export default function App() {
   // undefined: verificando; null: sem sessão.
@@ -38,21 +52,35 @@ export default function App() {
 
   if (sessao === undefined) return <p className="carregando">Carregando…</p>
 
+  const aoEntrar = (nova) => {
+    setSessao(nova)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    navegar(INICIO[nova.perfil], { replace: true })
+  }
+
   if (sessao === null) {
-    const aoEntrar = (nova) => {
-      setSessao(nova)
-      navegar(PERFIS[nova.perfil].inicio, { replace: true })
-    }
     return (
       <Routes>
-        <Route path="/" element={<Inicio />} />
-        <Route path="/entrar" element={<Login aoEntrar={aoEntrar} />} />
+        <Route
+          path="/"
+          element={
+            <Pagina variante="publico">
+              <Inicio />
+            </Pagina>
+          }
+        />
+        <Route
+          path="/entrar"
+          element={
+            <Pagina variante="entrar">
+              <Login aoEntrar={aoEntrar} />
+            </Pagina>
+          }
+        />
         <Route path="*" element={<Navigate to="/entrar" replace />} />
       </Routes>
     )
   }
-
-  const perfil = PERFIS[sessao.perfil]
 
   async function sair() {
     try {
@@ -63,48 +91,50 @@ export default function App() {
     }
   }
 
+  const rotas = (
+    <Routes>
+      {sessao.perfil === 'ALUNO' && <Route path="/matriculas" element={<Aluno />} />}
+      {sessao.perfil === 'PROFESSOR' && <Route path="/turmas" element={<Professor />} />}
+      {sessao.perfil === 'SECRETARIA' && (
+        <>
+          <Route path="/painel" element={<VisaoGeral />} />
+          <Route path="/periodos" element={<Periodos />} />
+          <Route path="/curriculos" element={<Curriculos />} />
+          {CADASTROS.map((cadastro) => (
+            <Route
+              key={cadastro.recurso}
+              path={`/${cadastro.recurso}`}
+              element={<Cadastro key={cadastro.recurso} config={cadastro} />}
+            />
+          ))}
+        </>
+      )}
+      <Route path="*" element={<Navigate to={INICIO[sessao.perfil]} replace />} />
+    </Routes>
+  )
+
   return (
-    <>
-      <header className="topo largura">
-        <div className="topo-linha">
-          <span className="marca">
-            <img src="/logo.svg" alt="" width="32" height="32" />
-            Matrículas
-          </span>
-          <nav aria-label="Principal">
-            {perfil.menu.map(([rota, texto]) => (
+    <Pagina variante="app" sessao={sessao} aoSair={sair}>
+      {sessao.perfil === 'SECRETARIA' ? (
+        <div className="com-menu">
+          <nav className="cartao cartao-liso menu-lateral" aria-label="Áreas da secretaria">
+            {MENU_SECRETARIA.map(([rota, texto, Icone]) => (
               <NavLink key={rota} to={rota}>
+                <Icone size={20} aria-hidden="true" />
                 {texto}
               </NavLink>
             ))}
           </nav>
-          <span className="usuario">Olá, {sessao.nome}</span>
-          <button className="botao botao-leve" onClick={sair}>
-            <SignOut size={18} aria-hidden="true" />
-            Sair
-          </button>
+          <main key={`tela-${sessao.login}`} className="conteudo">
+            {rotas}
+          </main>
         </div>
-      </header>
-      <main className="largura">
-        <Routes>
-          {sessao.perfil === 'ALUNO' && <Route path="/matriculas" element={<Aluno />} />}
-          {sessao.perfil === 'PROFESSOR' && <Route path="/turmas" element={<Professor />} />}
-          {sessao.perfil === 'SECRETARIA' && (
-            <>
-              <Route path="/periodos" element={<Periodos />} />
-              <Route path="/curriculos" element={<Curriculos />} />
-              {CADASTROS.map((cadastro) => (
-                <Route
-                  key={cadastro.recurso}
-                  path={`/${cadastro.recurso}`}
-                  element={<Cadastro key={cadastro.recurso} config={cadastro} />}
-                />
-              ))}
-            </>
-          )}
-          <Route path="*" element={<Navigate to={perfil.inicio} replace />} />
-        </Routes>
-      </main>
-    </>
+      ) : (
+        <main key={`tela-${sessao.login}`} className="conteudo">
+          {rotas}
+        </main>
+      )}
+      <CenariosDeTeste key={sessao.login} sessao={sessao} aoEntrar={aoEntrar} />
+    </Pagina>
   )
 }
