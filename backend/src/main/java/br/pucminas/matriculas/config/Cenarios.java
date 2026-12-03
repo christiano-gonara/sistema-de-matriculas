@@ -95,8 +95,13 @@ public class Cenarios {
         this.relogio = relogio;
     }
 
-    /** Apaga tudo menos a conta da secretaria e monta os cenários de novo. */
-    public void restaurar(String senha) {
+    /** Em que ponto do semestre os dados ficam: são os cenários da secretaria. */
+    public enum Estado {
+        DO_ZERO, ABERTAS, ENCERRADAS
+    }
+
+    /** Apaga tudo menos a conta da secretaria e monta o estado pedido. */
+    public void restaurar(String senha, Estado estado) {
         notificacoes.deleteAll();
         matriculaRepositorio.deleteAll();
         periodoRepositorio.deleteAll();
@@ -105,7 +110,13 @@ public class Cenarios {
         cursos.deleteAll();
         disciplinas.deleteAll();
         usuarios.deleteAll(usuarios.findAll().stream().filter(u -> u.getPerfil() != Perfil.SECRETARIA).toList());
+        if (estado == Estado.DO_ZERO) {
+            return;
+        }
         montar(senha);
+        if (estado == Estado.ENCERRADAS) {
+            periodoRepositorio.findAll().forEach(periodo -> periodos.encerrar(periodo.getId()));
+        }
     }
 
     public void montar(String senha) {

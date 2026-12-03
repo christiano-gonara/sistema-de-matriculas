@@ -86,7 +86,7 @@ Com `APP_DEMO_SENHA` e `APP_LOGIN_RAPIDO=true`, cada conta de exemplo mostra uma
 | `diego` | Aluno | Grade completa (4 + 2) |
 | `helena` | Professor | Turma cheia (DIAW, 60 alunos) e turma em risco (IHC) |
 | `carla` | Professor | Turma sem ninguém matriculado |
-| `secretaria` | Secretaria | Visão geral com matrículas abertas |
+| `secretaria` | Secretaria | Três momentos do semestre: começo do zero, matrículas abertas e matrículas encerradas |
 
 Em um banco que já tinha os dados de exemplo antigos, clique em **Restaurar cenários** para montar estes.
 
