@@ -1,0 +1,79 @@
+/* Cores, tamanhos e o básico de texto. Tudo que se repete nas telas mora aqui. */
+:root {
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  --fs-mini: 12px;
+  --fs-label: 14px;
+  --fs-small: 15px;
+  --fs-body: 16.5px;
+  --fs-medium: 17.5px;
+  --fs-card: 18px;
+  --fs-heading: 24px;
+  --fs-lead: 28px;
+  --fs-title: clamp(40px, 5.4vw, 68px);
+  --fs-display: clamp(46px, 7vw, 86px);
+  --fs-number: clamp(56px, 7vw, 96px);
+
+  --papel: #f3f3f1;
+  --branco: #ffffff;
+  --texto: #16181d;
+  --texto-suave: #4b5160;
+  --texto-apagado: #7d8aa3;
+  --linha: #d6d8dc;
+  --linha-clara: #eceef1;
+  --borda: #e1e5ec;
+  --marca: #1f4e9c;
+  --marca-forte: #173b78;
+  --tinta: #eef3fc;
+  --tinta-forte: #b7ccee;
+  --bom: #1c6b45;
+  --bom-claro: #e5f4ec;
+  --alerta: #7a4f00;
+  --alerta-claro: #fbf1dc;
+  --ruim: #a1342b;
+  --ruim-claro: #fbeceb;
+
+  --raio: 20px;
+  --raio-cartao: 28px;
+  --sombra: 0 2px 10px rgb(22 24 29 / 0.07);
+  --sombra-cartao: 0 18px 44px -30px rgb(22 24 29 / 0.3);
+
+  font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  font-size: 16px;
+  color: var(--texto);
+  background: var(--papel);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-size: var(--fs-body); line-height: 1.5; background: var(--papel); }
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2 { font-weight: 800; text-wrap: balance; }
+h1 { font-size: var(--fs-title); line-height: 1; letter-spacing: -0.047em; }
+h2 { font-size: var(--fs-heading); line-height: 1.2; letter-spacing: -0.03em; }
+h3 { font-size: var(--fs-card); font-weight: 700; letter-spacing: -0.015em; }
+strong, b { font-weight: 700; }
+a { color: var(--marca); }
+a:hover { color: var(--marca-forte); }
+:focus-visible { outline: 3px solid var(--marca); outline-offset: 2px; }
+
+.apoio, .miudo, .vazio, .carregando { color: var(--texto-suave); }
+.apoio { max-width: 42rem; font-size: 19px; }
+.miudo { font-size: var(--fs-small); }
+.carregando, .vazio { padding: var(--space-4) 0; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Rótulo pequeno em maiúsculas, usado em cima de grupos e nas colunas */
+.rotulo { color: var(--marca); font-size: var(--fs-mini); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

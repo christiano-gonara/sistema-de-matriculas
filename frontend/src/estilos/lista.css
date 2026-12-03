@@ -1,0 +1,48 @@
+/* Tabelas: barra com busca, filtro e ordem numa linha; cartão branco com as colunas no topo. */
+
+.barra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.barra-busca { display: flex; flex: 1 1 22rem; align-items: center; gap: var(--space-3); min-height: 52px; padding: 0 var(--space-5); border: 1.5px solid var(--borda); border-radius: 999px; background: var(--branco); color: var(--texto-suave); }
+.barra-busca:focus-within { border-color: var(--marca); box-shadow: 0 0 0 3px #b9cff2; }
+.barra-busca input { min-height: 48px; padding: 0; border: 0; background: transparent; font-size: var(--fs-body); }
+.barra-busca input:focus { outline: 0; }
+
+/* Menu de escolha em forma de pílula: "Filtrar: Todas", "Organizar: Nome" */
+.seletor { position: relative; display: flex; flex: 0 1 auto; flex-direction: row; align-items: center; gap: var(--space-2); min-height: 52px; padding: 0 var(--space-5); border: 1.5px solid var(--borda); border-radius: 999px; background: var(--branco); color: var(--texto-suave); font-size: var(--fs-small); font-weight: 500; white-space: nowrap; }
+.seletor:focus-within { border-color: var(--marca); box-shadow: 0 0 0 3px #b9cff2; }
+.seletor select { width: auto; min-height: 44px; padding: 0 28px 0 0; border: 0; background: transparent; color: var(--texto); font-size: var(--fs-small); font-weight: 700; appearance: none; cursor: pointer; }
+.seletor select:focus { outline: 0; }
+.seletor > svg { position: absolute; right: var(--space-5); color: var(--texto); pointer-events: none; }
+
+/* Título do cartão com sublinhado azul claro e a contagem ao lado */
+.titulo-lista { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-4); }
+.titulo-lista h2 { padding-bottom: 6px; border-bottom: 3px solid var(--tinta-forte); font-size: 26px; }
+.titulo-lista p { color: var(--texto-suave); font-size: var(--fs-small); }
+.titulo-lista .botao { margin-left: auto; }
+
+/* A tabela em si. Funciona em qualquer .tabela, inclusive nos cadastros. */
+.tabela { overflow-x: auto; }
+.tabela table { width: 100%; min-width: 40rem; border-collapse: collapse; font-size: var(--fs-small); }
+.tabela th { padding: 0 var(--space-4) var(--space-3); border-bottom: 1px solid var(--linha); color: var(--texto-suave); font-size: var(--fs-mini); font-weight: 800; letter-spacing: 0.08em; text-align: left; text-transform: uppercase; white-space: nowrap; }
+.tabela td { padding: var(--space-4); border-bottom: 1px solid var(--linha-clara); vertical-align: middle; }
+.tabela tbody tr:last-child td { border-bottom: 0; }
+.tabela th:first-child, .tabela td:first-child { padding-left: 0; }
+.tabela th:last-child, .tabela td:last-child { padding-right: 0; }
+.tabela .direita { text-align: right; }
+.acoes-tabela { white-space: nowrap; text-align: right; }
+
+/* Célula com quadradinho/avatar + nome + linha de apoio */
+.celula { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.celula b { display: block; font-size: 16px; line-height: 1.3; }
+.celula small { display: block; margin-top: 2px; color: var(--texto-suave); font-size: var(--fs-label); }
+
+/* Vagas: só o número e uma linha que diz o que ele significa */
+.vagas b { display: block; font-size: 16px; white-space: nowrap; }
+.vagas small { display: block; color: var(--texto-suave); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.vagas-alerta small { color: var(--alerta); }
+.vagas-cheia small { color: var(--ruim); }
+
+.rodape-lista { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--linha-clara); color: var(--texto-suave); font-size: var(--fs-label); }
+
+@media (max-width: 40rem) {
+  .barra-busca, .seletor { flex: 1 1 100%; }
+}

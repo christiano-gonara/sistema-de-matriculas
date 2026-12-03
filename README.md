@@ -120,7 +120,17 @@ backend/src/main/java/br/pucminas/matriculas/
   billing/      fronteira com o sistema de cobranças
   exception/    erros e respostas
   config/       carga inicial
-frontend/src/   telas React
+frontend/src/
+  pages/        uma tela por arquivo (aluno, professor, visão geral da secretaria...)
+  componentes/  peças repetidas: topo, rodapé, barra de busca e filtro
+  estilos/      CSS separado dos componentes
+    base.css        cores, tamanhos e texto
+    layout.css      moldura, topo, rodapé e colunas
+    componentes.css botões, campos, selos e cartões
+    lista.css       tabelas e a barra de busca/filtro/ordem
+    paginas/        um arquivo por tela
+  api.js        chamadas à API
+  comum.jsx     funções e peças pequenas usadas em várias telas
 docs/           histórias de usuário e diagramas
 ```
 

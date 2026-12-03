@@ -1,0 +1,88 @@
+/* Peças que aparecem em várias telas: botões, campos, selos, avisos e cartões. */
+
+/* Cartão branco com borda fina e um brilho azulado só no topo */
+.cartao { padding: var(--space-5) var(--space-6); border: 1px solid var(--borda); border-radius: var(--raio-cartao); background: linear-gradient(180deg, #f3f7fe 0%, var(--branco) 42%); box-shadow: inset 0 1px 0 var(--branco), var(--sombra-cartao); }
+.cartao-liso { background: var(--branco); }
+
+/* Quadradinho de ícone com degradê suave, como nos slides */
+.tile { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: 15px; background: linear-gradient(135deg, #f6f9fe 0%, #cbdaf2 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9); color: var(--marca-forte); font-size: var(--fs-mini); font-weight: 800; }
+.tile-grande { width: 56px; height: 56px; border-radius: 17px; }
+
+/* Bolinha com as iniciais da pessoa */
+.avatar { display: grid; flex: none; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #f4f6fa, #dce3ee); color: #3b4a66; font-size: 13px; font-weight: 800; }
+.avatar-escuro { background: var(--texto); color: var(--branco); }
+
+/* Botões */
+.botao { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-5); border: 1.5px solid var(--marca); border-radius: 999px; background: var(--marca); color: var(--branco); font: inherit; font-size: var(--fs-small); font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.botao:hover:not(:disabled) { border-color: var(--marca-forte); background: var(--marca-forte); color: var(--branco); }
+.botao:disabled { opacity: 0.4; cursor: not-allowed; }
+.botao-leve { border-color: var(--borda); background: var(--branco); color: var(--texto); }
+.botao-leve:hover:not(:disabled) { border-color: var(--marca); background: var(--branco); color: var(--marca); }
+.botao-contorno { background: var(--branco); color: var(--marca); }
+.botao-contorno:hover:not(:disabled) { background: var(--tinta); color: var(--marca-forte); }
+.botao-escuro { border-color: var(--texto); background: var(--texto); }
+.botao-escuro:hover:not(:disabled) { border-color: #000; background: #000; }
+.botao-suave { border-color: transparent; background: var(--tinta); color: var(--marca-forte); }
+.botao-suave:hover:not(:disabled) { border-color: transparent; background: #dfe8f8; color: var(--marca-forte); }
+.botao-grande { min-height: 52px; padding-inline: var(--space-6); font-size: var(--fs-body); }
+.botao-icone { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--texto-suave); cursor: pointer; }
+.botao-icone:hover { background: var(--tinta); color: var(--marca-forte); }
+
+/* Dois botões grudados: 1ª opção | Alternativa */
+.botao-duplo { display: inline-flex; overflow: hidden; border: 1.5px solid var(--marca); border-radius: 999px; }
+.botao-duplo button { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 var(--space-4); border: 0; background: var(--branco); color: var(--marca); font: inherit; font-size: var(--fs-label); font-weight: 700; white-space: nowrap; cursor: pointer; }
+.botao-duplo button:first-child { background: var(--marca); color: var(--branco); }
+.botao-duplo button + button { border-left: 1.5px solid var(--marca); }
+.botao-duplo button:hover:not(:disabled) { background: var(--tinta); color: var(--marca-forte); }
+.botao-duplo button:first-child:hover:not(:disabled) { background: var(--marca-forte); color: var(--branco); }
+.botao-duplo button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Campos */
+.formulario { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-4); }
+label { display: flex; flex-direction: column; gap: 6px; color: var(--texto); font-size: var(--fs-label); font-weight: 700; }
+input, select { width: 100%; min-height: 50px; padding: 0 var(--space-4); border: 1.5px solid #d3dbea; border-radius: 14px; background: var(--branco); color: var(--texto); font: inherit; font-size: var(--fs-body); font-weight: 400; }
+input:focus, select:focus { border-color: var(--marca); outline: 3px solid #b9cff2; outline-offset: 0; }
+fieldset { display: flex; flex-direction: column; gap: var(--space-2); max-height: 16rem; overflow: auto; margin: 0; padding: var(--space-3); border: 1.5px solid #d3dbea; border-radius: 14px; background: var(--branco); }
+legend { font-size: var(--fs-label); font-weight: 700; }
+.caixa { flex-direction: row; align-items: center; gap: var(--space-2); font-size: var(--fs-small); font-weight: 400; }
+.caixa input { flex: none; width: 18px; min-height: 18px; accent-color: var(--marca); }
+.campo-icone { position: relative; display: flex; align-items: center; }
+.campo-icone > svg { position: absolute; left: var(--space-4); color: var(--texto-suave); pointer-events: none; }
+.campo-icone input { padding-left: 44px; }
+.campo-icone .botao-icone { position: absolute; right: 4px; }
+.campo-icone input:has(+ .botao-icone) { padding-right: 52px; }
+
+/* Selos de situação */
+.selo { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.selo-neutra { background: var(--tinta); color: var(--marca-forte); }
+.selo-boa { background: var(--bom-claro); color: var(--bom); }
+.selo-alerta { background: var(--alerta-claro); color: var(--alerta); }
+.selo-ruim { background: var(--ruim-claro); color: #8a2a22; }
+.selo-cinza { background: #eff0f2; color: var(--texto-suave); }
+
+/* Avisos */
+.aviso { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: 14px; font-size: var(--fs-small); font-weight: 600; }
+.aviso svg { flex: none; }
+.aviso-erro { background: var(--ruim-claro); color: #8a2a22; }
+.aviso-sucesso { background: var(--bom-claro); color: var(--bom); }
+
+/* Aviso grande no topo de uma tela (grade vazia, completa, encerrada) */
+.faixa { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); }
+.faixa-icone { display: grid; flex: none; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(150deg, #2c63bd, var(--marca-forte)); color: var(--branco); }
+.faixa-boa .faixa-icone { background: var(--bom); }
+.faixa-escura .faixa-icone { background: var(--texto); }
+.faixa h2 { font-size: var(--fs-card); letter-spacing: -0.02em; }
+.faixa p { color: var(--texto-suave); }
+
+/* Lista vazia: ícone redondo, título e uma frase */
+.estado-vazio { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: var(--space-7) var(--space-5); text-align: center; }
+.estado-vazio .tile { width: 72px; height: 72px; border-radius: 50%; box-shadow: 0 10px 24px -12px rgb(23 59 120 / 0.35); }
+.estado-vazio h3 { font-size: 19px; font-weight: 800; }
+.estado-vazio p { max-width: 24rem; color: var(--texto-suave); font-size: var(--fs-small); }
+
+/* Sobrelinha: risquinho azul + texto em maiúsculas */
+.sobrelinha { display: flex; align-items: center; gap: var(--space-3); color: var(--texto-suave); font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.sobrelinha::before { content: ''; width: 28px; height: 3px; border-radius: 2px; background: var(--marca); }
+
+.voltar { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 16px 0 12px; border: 1.5px solid #c9cbd0; border-radius: 999px; color: var(--texto); font-size: var(--fs-small); font-weight: 600; text-decoration: none; }
+.voltar:hover { border-color: var(--marca); color: var(--marca); }

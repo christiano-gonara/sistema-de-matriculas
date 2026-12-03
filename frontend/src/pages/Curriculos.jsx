@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { api } from '../api.js'
-import { Aviso, Cabecalho, Situacao, useDados, Vagas } from '../comum.jsx'
+import { Aviso, Cabecalho, iniciais, Situacao, useDados, Vagas } from '../comum.jsx'
 
 export default function Curriculos() {
   const { dados, erro, recarregar } = useDados(
@@ -57,13 +57,14 @@ export default function Curriculos() {
 
   return (
     <>
-      <Cabecalho numero="2" secao="Currículos" titulo="O que vai ter no semestre.">
+      <Cabecalho numero="3" secao="Currículos" titulo="O que vai ter no semestre.">
         Escolha o curso e quem vai lecionar cada disciplina.
       </Cabecalho>
       <Aviso>{falha}</Aviso>
       <Aviso tipo="sucesso">{sucesso}</Aviso>
 
-      <form className="formulario" onSubmit={gerar}>
+      <form className="cartao formulario" onSubmit={gerar}>
+        <h2>Montar currículo</h2>
         <div className="campos-lado-a-lado">
           <label>
             Semestre
@@ -109,7 +110,7 @@ export default function Curriculos() {
               ))}
             </div>
             <p className="miudo">Disciplinas já incluídas continuam no currículo.</p>
-            <button className="botao botao-inicio">Salvar currículo</button>
+            <button className="botao botao-grande botao-inicio">Salvar currículo</button>
           </>
         )}
       </form>
@@ -117,27 +118,58 @@ export default function Curriculos() {
       {semestres.length > 0 && (
         <div className="filtros">
           {semestres.map((s) => (
-            <button key={s} className="botao botao-leve" onClick={() => verOfertas(s)}>
+            <button key={s} className="botao botao-suave" onClick={() => verOfertas(s)}>
               Ver ofertas de {s}
             </button>
           ))}
         </div>
       )}
       {ofertas && (
-        <section className="secao-pagina">
-          <h2>Ofertas de {ofertas.semestre}</h2>
-          <ul className="lista">
-            {ofertas.lista.map((oferta) => (
-              <li key={oferta.id} className="linha">
-                <div className="linha-texto">
-                  <h3>{oferta.disciplina}</h3>
-                  <p className="miudo">{oferta.professor}</p>
-                  <Vagas oferta={oferta} />
-                </div>
-                <Situacao oferta={oferta} />
-              </li>
-            ))}
-          </ul>
+        <section className="cartao cartao-liso" aria-labelledby="titulo-ofertas">
+          <div className="titulo-lista">
+            <h2 id="titulo-ofertas">Disciplinas de {ofertas.semestre}</h2>
+            <p>{ofertas.lista.length} no total</p>
+          </div>
+          <div className="tabela">
+            <table>
+              <thead>
+                <tr>
+                  <th>Disciplina</th>
+                  <th>Professor</th>
+                  <th>Alunos</th>
+                  <th>Situação</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ofertas.lista.map((oferta) => (
+                  <tr key={oferta.id}>
+                    <td>
+                      <div className="celula">
+                        <span className="tile" aria-hidden="true">
+                          {oferta.codigo}
+                        </span>
+                        <b>{oferta.disciplina}</b>
+                      </div>
+                    </td>
+                    <td>
+                      <div className="celula">
+                        <span className="avatar" aria-hidden="true">
+                          {iniciais(oferta.professor)}
+                        </span>
+                        <span>{oferta.professor}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <Vagas oferta={oferta} />
+                    </td>
+                    <td>
+                      <Situacao oferta={oferta} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       )}
     </>

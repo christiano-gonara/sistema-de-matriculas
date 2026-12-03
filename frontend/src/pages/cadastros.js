@@ -9,7 +9,7 @@ export const CADASTROS = [
   {
     recurso: 'disciplinas',
     titulo: 'Disciplinas',
-    numero: 3,
+    numero: 4,
     frase: 'As disciplinas da universidade.',
     novo: 'Nova disciplina',
     campos: [{ nome: 'codigo', rotulo: 'Código' }, nome, { nome: 'creditos', rotulo: 'Créditos', tipo: 'number' }],
@@ -18,7 +18,7 @@ export const CADASTROS = [
   {
     recurso: 'cursos',
     titulo: 'Cursos',
-    numero: 4,
+    numero: 5,
     frase: 'Os cursos e o que cada um tem.',
     novo: 'Novo curso',
     campos: [
@@ -31,7 +31,7 @@ export const CADASTROS = [
   {
     recurso: 'professores',
     titulo: 'Professores',
-    numero: 5,
+    numero: 6,
     frase: 'Quem dá as aulas.',
     novo: 'Novo cadastro de professor',
     campos: [nome, registro, ...acesso],
@@ -40,7 +40,7 @@ export const CADASTROS = [
   {
     recurso: 'alunos',
     titulo: 'Alunos',
-    numero: 6,
+    numero: 7,
     frase: 'Quem estuda aqui.',
     novo: 'Novo cadastro de aluno',
     campos: [nome, registro, { nome: 'cursoId', rotulo: 'Curso', tipo: 'uma', opcoes: 'cursos' }, ...acesso],

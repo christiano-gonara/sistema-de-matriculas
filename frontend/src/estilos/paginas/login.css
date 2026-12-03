@@ -1,0 +1,28 @@
+/* Tela de entrar: texto à esquerda, formulário e acesso rápido à direita. */
+.login { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); align-items: center; gap: var(--space-7); padding-block: var(--space-4); }
+.login-texto { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-5); }
+.login-texto h1 { font-size: var(--fs-display); line-height: 0.97; letter-spacing: -0.048em; }
+.login-perfis { display: flex; flex-direction: column; gap: var(--space-3); }
+.login-perfis li { display: flex; align-items: center; gap: var(--space-3); font-size: 17px; }
+.login-perfis .tile { width: 40px; height: 40px; border-radius: 12px; }
+.login-perfis b { font-weight: 800; }
+
+.login-lado { display: flex; flex-direction: column; gap: var(--space-5); }
+.login-form { gap: var(--space-4); padding: var(--space-6); }
+.login-form-topo { display: flex; align-items: center; gap: var(--space-3); }
+.login-form-topo h2 { font-size: var(--fs-heading); }
+.login-ajuda { text-align: center; }
+
+.acesso-rapido { display: flex; flex-direction: column; gap: var(--space-3); }
+.acesso-rapido .rotulo { color: var(--texto-suave); }
+.acesso-rapido-cartoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.acesso-rapido-cartoes button { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: var(--space-4); border: 1px solid var(--borda); border-radius: 18px; background: var(--branco); color: var(--texto); font: inherit; text-align: left; cursor: pointer; }
+.acesso-rapido-cartoes button:hover:not(:disabled) { box-shadow: 0 0 0 1.5px var(--marca), 0 12px 24px -14px rgb(23 59 120 / 0.4); }
+.acesso-rapido-cartoes button:disabled { opacity: 0.5; cursor: wait; }
+.acesso-rapido-cartoes svg { margin-bottom: 4px; color: var(--marca); }
+.acesso-rapido-cartoes b { font-size: 16px; font-weight: 800; }
+.acesso-rapido-cartoes span { color: var(--texto-suave); font-size: 13px; }
+
+@media (max-width: 60rem) {
+  .login { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,7 +1,8 @@
 import { PencilSimple, Trash } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { api } from '../api.js'
-import { Aviso, Cabecalho, useDados } from '../comum.jsx'
+import BarraDeLista from '../componentes/BarraDeLista.jsx'
+import { Aviso, Cabecalho, EstadoVazio, normalizar, useDados } from '../comum.jsx'
 
 function Campo({ campo, valor, opcoes, editando }) {
   if (campo.tipo === 'varias') {
@@ -63,6 +64,7 @@ export default function Cadastro({ config }) {
   const [versao, setVersao] = useState(0)
   const [falha, setFalha] = useState(null)
   const [sucesso, setSucesso] = useState(null)
+  const [busca, setBusca] = useState('')
 
   if (!dados) return erro ? <Aviso>{erro}</Aviso> : <p className="carregando">Carregando…</p>
   const [itens, ...listas] = dados
@@ -125,6 +127,10 @@ export default function Cadastro({ config }) {
   }
 
   const rotulo = (coluna) => config.campos.find((campo) => campo.nome === coluna).rotulo
+  const termo = normalizar(busca.trim())
+  const visiveis = itens.filter(
+    (item) => !termo || normalizar(config.colunas.map((coluna) => mostrar(item, coluna)).join(' ')).includes(termo),
+  )
 
   return (
     <>
@@ -132,9 +138,26 @@ export default function Cadastro({ config }) {
       <Aviso>{falha}</Aviso>
       <Aviso tipo="sucesso">{sucesso}</Aviso>
       <div className="duas-colunas">
-        <section>
+        <section className="secao-lista">
+          {itens.length > 0 && (
+            <BarraDeLista
+              busca={busca}
+              aoBuscar={setBusca}
+              dica={`Buscar em ${config.titulo.toLowerCase()}`}
+              rotuloBusca={`Buscar em ${config.titulo.toLowerCase()}`}
+            />
+          )}
+          <div className="cartao cartao-liso">
+          <div className="titulo-lista">
+            <h2>{config.titulo}</h2>
+            <p>
+              {visiveis.length} de {itens.length}
+            </p>
+          </div>
           {itens.length === 0 ? (
-            <p className="vazio">Nada por aqui ainda. Use o formulário para começar.</p>
+            <EstadoVazio titulo="Nada por aqui ainda">Use o formulário ao lado para cadastrar o primeiro.</EstadoVazio>
+          ) : visiveis.length === 0 ? (
+            <EstadoVazio titulo="Nada com essa busca">Tente outra palavra.</EstadoVazio>
           ) : (
             <div className="tabela">
             <table>
@@ -149,7 +172,7 @@ export default function Cadastro({ config }) {
                 </tr>
               </thead>
               <tbody>
-                {itens.map((item) => (
+                {visiveis.map((item) => (
                   <tr key={item.id}>
                     {config.colunas.map((coluna) => (
                       <td key={coluna}>{mostrar(item, coluna)}</td>
@@ -175,9 +198,10 @@ export default function Cadastro({ config }) {
             </table>
             </div>
           )}
+          </div>
         </section>
 
-        <form key={versao} className="bloco formulario" onSubmit={salvar}>
+        <form key={versao} className="cartao formulario" onSubmit={salvar}>
           <h2>{editando ? `Editando ${editando.nome}` : config.novo}</h2>
           {config.campos.map((campo) => (
             <Campo
@@ -188,7 +212,7 @@ export default function Cadastro({ config }) {
               editando={Boolean(editando)}
             />
           ))}
-          <button className="botao">Salvar</button>
+          <button className="botao botao-grande">Salvar</button>
           {editando && (
             <button type="button" className="botao botao-leve" onClick={limpar}>
               Desistir da edição
