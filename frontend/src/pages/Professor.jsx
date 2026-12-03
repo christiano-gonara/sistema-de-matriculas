@@ -67,33 +67,21 @@ function ListaDeAlunos({ oferta }) {
         {lista.length === 0 ? (
           <EstadoVazio titulo="Ninguém com esse nome">Tente buscar por outro nome ou registro.</EstadoVazio>
         ) : (
-          <Paginado key={`${busca}|${ordem}`} itens={lista} porPagina={10}>
+          <Paginado key={`${busca}|${ordem}`} itens={lista} porPagina={20}>
             {(pagina) => (
-              <div className="tabela">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Aluno</th>
-                      <th>Registro</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {pagina.map((aluno) => (
-                      <tr key={aluno.registro}>
-                        <td>
-                          <div className="celula">
-                            <span className="avatar" aria-hidden="true">
-                              {iniciais(aluno.nome)}
-                            </span>
-                            <b>{aluno.nome}</b>
-                          </div>
-                        </td>
-                        <td>{aluno.registro}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <ul className="alunos-turma">
+                {pagina.map((aluno) => (
+                  <li key={aluno.registro} className="celula">
+                    <span className="avatar" aria-hidden="true">
+                      {iniciais(aluno.nome)}
+                    </span>
+                    <div>
+                      <b>{aluno.nome}</b>
+                      <small>Registro {aluno.registro}</small>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             )}
           </Paginado>
         )}
@@ -156,7 +144,7 @@ export default function Professor() {
                 <p className="miudo">
                   alunos em <strong>{atual.disciplina}</strong>
                 </p>
-                <Situacao oferta={atual} />
+                {atual.situacao !== 'ABERTA' && <Situacao oferta={atual} />}
               </div>
               <dl className="turma-partes">
                 <div>

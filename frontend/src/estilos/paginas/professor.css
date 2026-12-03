@@ -24,6 +24,14 @@
 .turma-partes dt { color: var(--texto-suave); font-size: var(--fs-label); }
 .turma-partes dd { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
 
+/* Alunos da turma: dois por linha */
+.alunos-turma { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
+.alunos-turma li { padding: var(--space-3) 0; border-bottom: 1px solid var(--linha-clara); }
+
+@media (max-width: 40rem) {
+  .alunos-turma { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (max-width: 60rem) {
   .turmas { grid-template-columns: minmax(0, 1fr); }
   .turmas-menu { position: static; }

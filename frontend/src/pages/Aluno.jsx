@@ -258,7 +258,6 @@ export default function Aluno() {
                           <th>Disciplina</th>
                           <th>Professor</th>
                           <th>Vagas</th>
-                          <th>Situação</th>
                           {painel.aberto && <th className="direita">Adicionar como</th>}
                         </tr>
                       </thead>
@@ -290,9 +289,6 @@ export default function Aluno() {
                               </td>
                               <td>
                                 <Vagas oferta={oferta} />
-                              </td>
-                              <td>
-                                <Situacao oferta={oferta} />
                               </td>
                               {painel.aberto && (
                                 <td className="acoes-tabela">

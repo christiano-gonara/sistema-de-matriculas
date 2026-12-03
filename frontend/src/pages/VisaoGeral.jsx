@@ -13,7 +13,6 @@ import {
   grupoDaOferta,
   iniciais,
   normalizar,
-  Situacao,
   useDados,
   Vagas,
 } from '../comum.jsx'
@@ -241,7 +240,6 @@ export default function VisaoGeral() {
                           <th>Disciplina</th>
                           <th>Professor</th>
                           <th>Alunos</th>
-                          <th>Situação</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -265,9 +263,6 @@ export default function VisaoGeral() {
                             </td>
                             <td>
                               <Vagas oferta={oferta} />
-                            </td>
-                            <td>
-                              <Situacao oferta={oferta} />
                             </td>
                           </tr>
                         ))}

@@ -2,7 +2,7 @@ import { CalendarBlank, GraduationCap, ListChecks } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { api } from '../api.js'
 import Paginado from '../componentes/Paginado.jsx'
-import { Aviso, Cabecalho, EstadoVazio, Situacao, Vagas, iniciais, useDados } from '../comum.jsx'
+import { Aviso, Cabecalho, EstadoVazio, Vagas, iniciais, useDados } from '../comum.jsx'
 
 export default function Curriculos() {
   const { dados, erro, recarregar } = useDados(
@@ -163,7 +163,6 @@ export default function Curriculos() {
                       <th>Disciplina</th>
                       <th>Professor</th>
                       <th>Alunos</th>
-                      <th>Situação</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -187,9 +186,6 @@ export default function Curriculos() {
                         </td>
                         <td>
                           <Vagas oferta={oferta} />
-                        </td>
-                        <td>
-                          <Situacao oferta={oferta} />
                         </td>
                       </tr>
                     ))}

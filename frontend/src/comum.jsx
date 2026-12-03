@@ -159,9 +159,14 @@ export function Vagas({ oferta }) {
   const sobra = oferta.maximo - oferta.inscritos
   let classe = 'vagas'
   let apoio = `Sobram ${sobra}`
-  if (oferta.situacao === 'ABERTA' && falta > 0) {
+  if (oferta.situacao === 'CANCELADA') {
+    classe += ' vagas-cheia'
+    apoio = 'Cancelada'
+  } else if (oferta.situacao === 'ATIVA') {
+    apoio = 'Confirmada'
+  } else if (falta > 0) {
     classe += ' vagas-alerta'
-    apoio = `Faltam ${falta} para confirmar`
+    apoio = `${falta === 1 ? 'Falta' : 'Faltam'} ${falta} para confirmar`
   } else if (sobra <= 0) {
     classe += ' vagas-cheia'
     apoio = 'Sem vagas'
